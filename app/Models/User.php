@@ -12,6 +12,18 @@ class User extends Authenticatable
     /** @use HasFactory<\Database\Factories\UserFactory> */
     use HasFactory, Notifiable;
 
+    public const ROLE_SUPER_ADMIN = 'super_admin';
+    public const ROLE_REVIEWER = 'reviewer';
+    public const ROLE_PESERTA = 'peserta';
+    public const ROLE_KEUANGAN = 'keuangan';
+
+    public const ROLES = [
+        self::ROLE_SUPER_ADMIN => 'Super Admin',
+        self::ROLE_REVIEWER => 'Reviewer',
+        self::ROLE_PESERTA => 'Peserta',
+        self::ROLE_KEUANGAN => 'Keuangan',
+    ];
+
     /**
      * The attributes that are mass assignable.
      *
@@ -20,6 +32,7 @@ class User extends Authenticatable
     protected $fillable = [
         'name',
         'email',
+        'role',
         'password',
     ];
 
@@ -44,5 +57,15 @@ class User extends Authenticatable
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
         ];
+    }
+
+    public function hasRole(string $role): bool
+    {
+        return $this->role === $role;
+    }
+
+    public function roleLabel(): string
+    {
+        return self::ROLES[$this->role] ?? ucfirst(str_replace('_', ' ', (string) $this->role));
     }
 }

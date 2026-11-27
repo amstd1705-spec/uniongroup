@@ -4,7 +4,7 @@
 @isset($block['intro'])<p class="block-intro">{{ $block['intro'] }}</p>@endisset
 <div class="rates-table-wrap">
     <table class="rates-table">
-        <caption class="sr-only">{{ $block['heading'] ?? 'Information table' }}</caption>
+        <caption class="sr-only">{{ $block['heading'] ?? __('Information table') }}</caption>
         <thead>
             <tr>@foreach ($block['head'] as $heading)<th scope="col">{{ $heading }}</th>@endforeach</tr>
         </thead>

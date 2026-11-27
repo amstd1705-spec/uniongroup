@@ -34,7 +34,7 @@ class SitePagesTest extends TestCase
     public function test_navigation_contains_the_requested_top_level_items(): void
     {
         $this->get('/')
-            ->assertSeeInOrder(['Home', 'Conference Info', 'Join Conference', 'Host and Co-Host', 'News', 'Additional Program', 'Contact']);
+            ->assertSeeInOrder(['Beranda', 'Info Konferensi', 'Ikuti Konferensi', 'Tuan Rumah & Co-Host', 'Berita', 'Program Tambahan', 'Kontak']);
     }
 
     public function test_old_participation_urls_redirect(): void

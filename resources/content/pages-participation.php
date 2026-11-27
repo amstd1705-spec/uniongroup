@@ -272,8 +272,13 @@ return [
         'lead' => 'Help shape ICSoLT by hosting the conference, or by joining as a co-host institution that contributes to the scientific programme.',
         'blocks' => [
             ['type' => 'cards', 'heading' => 'Two ways to lead', 'cols' => 2, 'items' => [
-                ['title' => 'Host institution', 'text' => 'The host provides the venue and local organisation for an edition of ICSoLT, working with the steering committee on programme, logistics and welcome of participants.', 'tag' => 'Hosting'],
-                ['title' => 'Co-host institution', 'text' => 'Co-hosts collaborate with the organising committee by nominating scientific committee members, developing sessions and encouraging faculty and student participation.', 'tag' => 'Co-hosting'],
+                ['title' => 'Host institution', 'text' => 'The host provides the venue and local organisation for an edition of ICSoLT, working with the steering committee on programme, logistics and welcome of participants.', 'tag' => 'Hosting', 'read_more' => 'Host institutions anchor local logistics, plenary auditoriums, hospitality teams, and regional academic outreach in partnership with the ICSoLT Steering Committee.'],
+                ['title' => 'Co-host institution', 'text' => 'Co-hosts collaborate with the organising committee by nominating scientific committee members, developing sessions and encouraging faculty and student participation.', 'tag' => 'Co-hosting', 'read_more' => 'Co-host universities and research centres gain formal branding recognition, dedicated thematic session slots, and priority institutional collaboration agreements.'],
+            ]],
+            ['type' => 'prose', 'heading' => 'Co-hosting & sponsorship pathways', 'paragraphs' => [
+                'Universities, faculties, and research centres interested in co-hosting or sponsoring ICSoLT 2027 can combine academic leadership with institutional visibility.',
+            ], 'read_more' => [
+                'Depending on the written partnership agreement, co-host and sponsor partners may nominate scientific committee reviewers, lead a special panel in Session 1 or Session 2, and support delegate bursaries for early-career scholars.',
             ]],
             ['type' => 'checklist', 'heading' => 'Typical responsibilities', 'items' => [
                 'Nominating members of the scientific and organising committees.',
@@ -296,6 +301,7 @@ return [
             ['type' => 'links', 'items' => [
                 ['label' => 'Join as co-host', 'href' => '/join/co-host/co-host-registration'],
                 ['label' => 'Co-host benefits', 'href' => '/join/co-host/co-host-benefits'],
+                ['label' => 'Sponsor registration', 'href' => '/join/sponsor/sponsor-registration'],
                 ['label' => 'Contact the secretariat', 'href' => '/contact'],
             ]],
             ['type' => 'form', 'enquiry_type' => 'host', 'heading' => 'Start a conversation', 'intro' => 'Describe your institution and whether you are interested in hosting or co-hosting.'],

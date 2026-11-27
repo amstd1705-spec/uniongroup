@@ -1,10 +1,102 @@
 (() => {
     "use strict";
 
+    const i18n = Object.assign({
+        countdownUnavailable: "The abstract deadline countdown is unavailable.",
+        countdownExpired: "The proposed abstract submission deadline has passed.",
+        word: "word",
+        words: "words",
+        formInvalid: "Please review the highlighted fields and complete the form requirements.",
+        abstractWordRange: "The proposed abstract must contain 150–250 words. This draft contains :count words.",
+        formPreviewSuccess: "Preview validated in this browser only. Nothing has been sent or stored.",
+    }, window.ICSOLT_I18N || {});
+
     const MOBILE_NAV_QUERY = "(max-width: 1100px)";
     const isMobileNav = () => window.matchMedia(MOBILE_NAV_QUERY).matches;
     const menuToggle = document.querySelector(".menu-toggle");
     const navigation = document.querySelector("#primary-navigation");
+
+    // Language switcher dropdown
+    const langSwitcher = document.querySelector("[data-lang-switcher]");
+    const langTrigger = langSwitcher?.querySelector(".lang-trigger");
+    const langMenu = langSwitcher?.querySelector(".lang-menu");
+    const langOptions = langMenu ? Array.from(langMenu.querySelectorAll(".lang-option")) : [];
+
+    const closeLangSwitcher = (restoreFocus = false) => {
+        if (!langSwitcher || !langTrigger) return;
+        const wasOpen = langSwitcher.classList.contains("is-open");
+        langSwitcher.classList.remove("is-open");
+        langTrigger.setAttribute("aria-expanded", "false");
+        if (restoreFocus && wasOpen) langTrigger.focus();
+    };
+
+    const openLangSwitcher = (focusIndex = null) => {
+        if (!langSwitcher || !langTrigger) return;
+        langSwitcher.classList.add("is-open");
+        langTrigger.setAttribute("aria-expanded", "true");
+        if (focusIndex !== null && langOptions[focusIndex]) {
+            langOptions[focusIndex].focus();
+        }
+    };
+
+    if (langSwitcher && langTrigger && langMenu) {
+        langTrigger.addEventListener("click", (event) => {
+            event.stopPropagation();
+            const isOpen = langSwitcher.classList.contains("is-open");
+            if (isOpen) {
+                closeLangSwitcher();
+            } else {
+                if (navigation) {
+                    navigation.querySelectorAll(".nav-item.has-sub.is-open").forEach((item) => {
+                        item.classList.remove("is-open");
+                        item.querySelector(":scope > .nav-trigger")?.setAttribute("aria-expanded", "false");
+                    });
+                }
+                openLangSwitcher();
+            }
+        });
+
+        langTrigger.addEventListener("keydown", (event) => {
+            if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+                event.preventDefault();
+                const activeIndex = Math.max(0, langOptions.findIndex((el) => el.classList.contains("is-active")));
+                openLangSwitcher(event.key === "ArrowUp" ? langOptions.length - 1 : activeIndex);
+            }
+        });
+
+        langOptions.forEach((option, index) => {
+            option.addEventListener("keydown", (event) => {
+                if (event.key === "ArrowDown") {
+                    event.preventDefault();
+                    langOptions[(index + 1) % langOptions.length].focus();
+                } else if (event.key === "ArrowUp") {
+                    event.preventDefault();
+                    langOptions[(index - 1 + langOptions.length) % langOptions.length].focus();
+                } else if (event.key === "Home") {
+                    event.preventDefault();
+                    langOptions[0].focus();
+                } else if (event.key === "End") {
+                    event.preventDefault();
+                    langOptions[langOptions.length - 1].focus();
+                } else if (event.key === "Escape") {
+                    event.preventDefault();
+                    closeLangSwitcher(true);
+                }
+            });
+        });
+
+        document.addEventListener("click", (event) => {
+            if (!langSwitcher.contains(event.target)) {
+                closeLangSwitcher();
+            }
+        });
+
+        document.addEventListener("keydown", (event) => {
+            if (event.key === "Escape" && langSwitcher.classList.contains("is-open")) {
+                closeLangSwitcher(true);
+            }
+        });
+    }
 
     if (menuToggle && navigation) {
         const closeAllSubmenus = (except) => {
@@ -22,6 +114,7 @@
         };
 
         menuToggle.addEventListener("click", () => {
+            closeLangSwitcher();
             const isOpen = menuToggle.getAttribute("aria-expanded") === "true";
             menuToggle.setAttribute("aria-expanded", String(!isOpen));
             navigation.classList.toggle("is-open", !isOpen);
@@ -31,6 +124,7 @@
         navigation.querySelectorAll(".nav-trigger").forEach((trigger) => {
             trigger.addEventListener("click", (event) => {
                 event.stopPropagation();
+                closeLangSwitcher();
                 const item = trigger.parentElement;
                 const willOpen = !item.classList.contains("is-open");
                 closeAllSubmenus(item); // keep ancestors open, close everything else
@@ -66,6 +160,7 @@
         window.matchMedia(MOBILE_NAV_QUERY).addEventListener("change", () => {
             closeAllSubmenus();
             closeMobileMenu();
+            closeLangSwitcher();
         });
     }
 
@@ -92,7 +187,7 @@
 
         if (Number.isNaN(deadline.getTime()) || Object.values(fields).some((field) => !field)) {
             counter.setAttribute("data-countdown-error", "true");
-            if (liveRegion) liveRegion.textContent = "The abstract deadline countdown is unavailable.";
+            if (liveRegion) liveRegion.textContent = i18n.countdownUnavailable;
             return;
         }
 
@@ -110,7 +205,7 @@
 
             if (remainingSeconds === 0) {
                 counter.classList.add("is-expired");
-                if (liveRegion) liveRegion.textContent = "The proposed abstract submission deadline has passed.";
+                if (liveRegion) liveRegion.textContent = i18n.countdownExpired;
             }
         };
 
@@ -155,7 +250,7 @@
     if (abstractInput && wordCount) {
         abstractInput.addEventListener("input", () => {
             const words = abstractInput.value.trim().split(/\s+/).filter(Boolean).length;
-            wordCount.textContent = `${words} ${words === 1 ? "word" : "words"}`;
+            wordCount.textContent = `${words} ${words === 1 ? i18n.word : i18n.words}`;
         });
     }
 
@@ -164,7 +259,7 @@
             const feedback = form.querySelector(".form-feedback");
             if (feedback) {
                 feedback.dataset.state = "error";
-                feedback.textContent = "Please review the highlighted fields and complete the form requirements.";
+                feedback.textContent = i18n.formInvalid;
             }
         }, true);
 
@@ -175,7 +270,7 @@
 
             if (!form.reportValidity()) {
                 feedback.dataset.state = "error";
-                feedback.textContent = "Please review the highlighted fields and complete the form requirements.";
+                feedback.textContent = i18n.formInvalid;
                 return;
             }
 
@@ -183,14 +278,69 @@
                 const words = form.querySelector("#abstract-text").value.trim().split(/\s+/).filter(Boolean).length;
                 if (words < 150 || words > 250) {
                     feedback.dataset.state = "error";
-                    feedback.textContent = `The proposed abstract must contain 150–250 words. This draft contains ${words} words.`;
+                    feedback.textContent = i18n.abstractWordRange.replace(":count", String(words));
                     form.querySelector("#abstract-text").focus();
                     return;
                 }
             }
 
             feedback.dataset.state = "success";
-            feedback.textContent = "Preview validated in this browser only. Nothing has been sent or stored.";
+            feedback.textContent = i18n.formPreviewSuccess;
+        });
+    });
+
+    // Horizontal slider for speakers
+    document.querySelectorAll("[data-slider]").forEach((slider) => {
+        const track = slider.querySelector("[data-slider-track]");
+        const prevBtn = slider.querySelector("[data-slider-prev]");
+        const nextBtn = slider.querySelector("[data-slider-next]");
+        if (!track || !prevBtn || !nextBtn) return;
+
+        const scrollStep = () => Math.max(280, Math.round(track.clientWidth * 0.72));
+        prevBtn.addEventListener("click", () => {
+            track.scrollBy({ left: document.dir === "rtl" ? scrollStep() : -scrollStep(), behavior: "smooth" });
+        });
+        nextBtn.addEventListener("click", () => {
+            track.scrollBy({ left: document.dir === "rtl" ? -scrollStep() : scrollStep(), behavior: "smooth" });
+        });
+    });
+
+    // Interactive excursion planner on Additional Program page
+    document.querySelectorAll("[data-excursion-planner]").forEach((planner) => {
+        const checkboxes = Array.from(planner.querySelectorAll("[data-excursion-checkbox]"));
+        const emptyNote = planner.querySelector("[data-excursion-empty]");
+        const list = planner.querySelector("[data-excursion-list]");
+        if (!emptyNote || !list) return;
+
+        const syncSummary = () => {
+            const selected = checkboxes.filter((cb) => cb.checked);
+            list.innerHTML = "";
+            if (selected.length === 0) {
+                emptyNote.hidden = false;
+                list.hidden = true;
+                return;
+            }
+            emptyNote.hidden = true;
+            list.hidden = false;
+            selected.forEach((cb) => {
+                const li = document.createElement("li");
+                li.textContent = `${cb.value} (${cb.dataset.day || ""})`;
+                list.appendChild(li);
+            });
+        };
+
+        checkboxes.forEach((cb) => cb.addEventListener("change", syncSummary));
+        syncSummary();
+    });
+
+    // Seeded login quick-fill buttons
+    document.querySelectorAll("[data-fill-login]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+            const emailInput = document.querySelector("#login-email");
+            const passwordInput = document.querySelector("#login-password");
+            if (emailInput) emailInput.value = btn.dataset.email || "";
+            if (passwordInput) passwordInput.value = btn.dataset.password || "";
+            emailInput?.focus();
         });
     });
 })();

@@ -7,9 +7,10 @@
 $feeNote = 'Illustrative planning rates in US dollars. They are not confirmed prices, an invitation to pay or a booking facility.';
 
 $tracks = [
-    ['title' => 'Track 1 · Social Sciences', 'text' => 'Social inequality and inclusion; migration, mobility and belonging; public policy and civic participation; gender, family and youth; digital society and media; indigenous knowledge and community-led research.'],
-    ['title' => 'Track 2 · Language & Linguistics', 'text' => 'Applied linguistics and multilingual education; sociolinguistics and language policy; translation and intercultural communication; discourse and digital communication; language, identity and migration; heritage-language documentation and revitalisation.'],
-    ['title' => 'Track 3 · Tourism & Hospitality', 'text' => 'Community-based tourism and local livelihoods; cultural heritage and living traditions; responsible and regenerative tourism; hospitality work and service cultures; destination governance and resilience; digital platforms and visitor experience.'],
+    ['title' => 'Track 1 · Social Sciences & Cultural Studies', 'text' => 'This track focuses on cultural heritage, collective identity, and social transformation across diverse local and global communities. It examines public governance, inclusive institutions, and policy approaches that advance the Sustainable Development Goals (SDGs). Contributions may also explore how digital society, media ecosystems, and civic participation reshape everyday life and social equity.'],
+    ['title' => 'Track 2 · Language, Linguistics & Communication', 'text' => 'This track explores applied linguistics, English language teaching (ELT), and innovative approaches for multilingual and intercultural classrooms. It investigates linguistic landscapes, tourism discourse, and how language shapes cultural representation in public spaces. Submissions may also examine AI in education, digital communication, and efforts to document and sustain heritage languages.'],
+    ['title' => 'Track 3 · Tourism, Hospitality & Destination Management', 'text' => 'This track addresses sustainable and regenerative tourism models that protect local culture and deliver equitable benefits to host communities. It analyses evolving travel patterns, including digital nomads, smart destinations, and technology-enabled visitor experiences. Contributions may also examine hospitality operations, service cultures, workforce wellbeing, and resilient destination governance.'],
+    ['title' => 'Track 4 · Interdisciplinary & Emerging Perspectives', 'text' => 'This track brings together cross-disciplinary studies on AI in the humanities, ethical technology adoption, and emerging cultural practices. It highlights the creative economy, micro, small, and medium enterprises (UMKM), and community-led models of inclusive local development. Submissions may also explore spatial planning, eco-literacy, and collaborative approaches linking social inquiry, language, and place.'],
 ];
 
 return [
@@ -24,7 +25,7 @@ return [
                 '“Living Heritage, Inclusive Societies and Responsible Futures”',
                 'Contributions that connect two or more disciplines are especially welcome, as long as they stay attentive to local histories, communities and lived experience.',
             ]],
-            ['type' => 'cards', 'heading' => 'Conference tracks', 'cols' => 1, 'items' => $tracks],
+            ['type' => 'cards', 'heading' => 'Conference tracks', 'intro' => 'ICSoLT 2027 serves as a premier international forum for interdisciplinary dialogue, bringing together academics, practitioners, and academic organizations to share original research, emerging methodologies, and practical innovations across four core tracks:', 'cols' => 1, 'items' => $tracks],
             ['type' => 'checklist', 'heading' => 'What we welcome', 'items' => [
                 'Original empirical studies using qualitative, quantitative or mixed methods.',
                 'Theoretical and conceptual papers that advance debate in a field.',

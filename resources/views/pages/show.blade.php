@@ -11,8 +11,8 @@
 @endphp
 <section class="inner-hero inner-hero-compact">
     <div class="container inner-hero-content">
-        <nav class="breadcrumbs" aria-label="Breadcrumb">
-            <a href="{{ route('home') }}">Home</a>
+        <nav class="breadcrumbs" aria-label="{{ __('Breadcrumb') }}">
+            <a href="{{ route('home') }}">{{ __('Home') }}</a>
             @foreach ($parents as $parent)
                 <span aria-hidden="true">/</span>
                 @if (! empty($parent['path']))
@@ -36,10 +36,10 @@
 <section class="section page-section">
     <div class="container page-layout {{ $hasSidebar ? 'has-sidebar' : '' }}">
         @if ($hasSidebar)
-            <aside class="section-nav" aria-label="{{ $trail[0]['label'] }} menu">
+            <aside class="section-nav" aria-label="{{ $trail[0]['label'] }}">
                 <p class="section-nav-title">{{ $trail[0]['label'] }}</p>
                 <button class="section-nav-toggle" type="button" aria-expanded="false" aria-controls="section-nav-body">
-                    <span>In this section: <strong>{{ $trail[0]['label'] }}</strong></span>
+                    <span>{{ __('In this section:') }} <strong>{{ $trail[0]['label'] }}</strong></span>
                 </button>
                 <div class="section-nav-body" id="section-nav-body">
                     @include('pages.partials.nav-tree', ['nodes' => $trail[0]['children'] ?? [], 'current' => $path])

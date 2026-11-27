@@ -1,14 +1,22 @@
+@php
+    $locale = app()->getLocale();
+    $supported = config('localization.supported', []);
+    $dir = $supported[$locale]['dir'] ?? 'ltr';
+@endphp
 <!doctype html>
-<html lang="en">
+<html lang="{{ $locale }}" dir="{{ $dir }}">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#0B2D6B">
-    <meta name="description" content="@yield('meta_description', 'An interdisciplinary conference connecting social sciences, language and linguistics, and tourism and hospitality.')">
-    <title>@yield('title', 'ICSoLT 2027 | International Conference on Social Sciences, Language, and Tourism')</title>
+    <meta name="description" content="@yield('meta_description', __('An interdisciplinary conference connecting social sciences, language and linguistics, and tourism and hospitality.'))">
+    <title>@yield('title', __('ICSoLT 2027 | International Conference on Social Sciences, Language, and Tourism'))</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    @if ($locale === 'ar')
+        <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Arabic:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    @endif
     <link rel="icon" href="{{ asset('favicon.ico') }}" sizes="any">
     <link rel="apple-touch-icon" href="{{ asset('images/icsolt-emblem.png') }}">
     <meta property="og:image" content="{{ asset('images/icsolt-logo-full.png') }}">
@@ -16,7 +24,7 @@
     @stack('head')
 </head>
 <body>
-    <a class="skip-link" href="#main-content">Skip to main content</a>
+    <a class="skip-link" href="#main-content">{{ __('Skip to main content') }}</a>
     @include('partials.navbar')
 
     <main id="main-content">
@@ -38,6 +46,20 @@
         <symbol id="icon-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></symbol>
     </svg>
 
+    @php
+        $jsI18n = [
+            'countdownUnavailable' => __('The abstract deadline countdown is unavailable.'),
+            'countdownExpired' => __('The proposed abstract submission deadline has passed.'),
+            'word' => __('word'),
+            'words' => __('words'),
+            'formInvalid' => __('Please review the highlighted fields and complete the form requirements.'),
+            'abstractWordRange' => __('The proposed abstract must contain 150–250 words. This draft contains :count words.'),
+            'formPreviewSuccess' => __('Preview validated in this browser only. Nothing has been sent or stored.'),
+        ];
+    @endphp
+    <script>
+        window.ICSOLT_I18N = @json($jsI18n);
+    </script>
     <script src="{{ asset('js/icsolt.js') }}" defer></script>
     @stack('scripts')
 </body>

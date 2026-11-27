@@ -15,6 +15,7 @@ return [
         ['label' => 'Venue', 'path' => 'conference/venue'],
         ['label' => 'Visa Information', 'path' => 'conference/visa-information'],
         ['label' => 'Tentative Program', 'path' => 'conference/tentative-program'],
+        ['label' => 'Payment Info', 'path' => 'conference/payment-info'],
         ['label' => 'Expanded Opportunities', 'path' => 'conference/expanded-opportunities'],
         ['label' => 'Code of Conduct', 'path' => 'conference/code-of-conduct'],
         ['label' => 'Terms & Conditions', 'path' => 'conference/terms-and-conditions'],

@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" role="img" aria-label="Committee portrait">
+  <defs><linearGradient id="g5" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#312E81"/><stop offset="100%" stop-color="#1E3A8A"/></linearGradient></defs>
+  <rect width="160" height="160" rx="80" fill="url(#g5)"/>
+  <circle cx="80" cy="60" r="28" fill="#EEF2FF"/>
+  <path d="M32 146c4-28 24-44 48-44s44 16 48 44" fill="#EEF2FF"/>
+  <circle cx="80" cy="60" r="28" fill="none" stroke="#D4A017" stroke-width="2.5"/>
+</svg>

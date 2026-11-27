@@ -10,27 +10,59 @@ namespace App\Support;
  */
 class Site
 {
-    private static ?array $menu = null;
-    private static ?array $pages = null;
+    private static ?array $rawMenu = null;
+    private static ?array $rawPages = null;
+
+    /** @var array<string, array> */
+    private static array $localizedMenu = [];
+
+    /** @var array<string, array> */
+    private static array $localizedPages = [];
+
+    private const NON_TRANSLATABLE_KEYS = [
+        'path',
+        'href',
+        'type',
+        'tone',
+        'enquiry_type',
+        'cols',
+        'highlight',
+        'photo',
+        'slider',
+        'id',
+        'external',
+    ];
 
     public static function menu(): array
     {
-        return self::$menu ??= require resource_path('content/menu.php');
+        $locale = app()->getLocale();
+
+        if (! isset(self::$localizedMenu[$locale])) {
+            self::$rawMenu ??= require resource_path('content/menu.php');
+            self::$localizedMenu[$locale] = self::translateNode(self::$rawMenu);
+        }
+
+        return self::$localizedMenu[$locale];
     }
 
     /** @return array<string, array> every content page keyed by its URL path (no leading slash) */
     public static function pages(): array
     {
-        if (self::$pages !== null) {
-            return self::$pages;
+        $locale = app()->getLocale();
+
+        if (! isset(self::$localizedPages[$locale])) {
+            if (self::$rawPages === null) {
+                $pages = [];
+                foreach (glob(resource_path('content/pages-*.php')) as $file) {
+                    $pages += require $file;
+                }
+                self::$rawPages = $pages;
+            }
+
+            self::$localizedPages[$locale] = self::translateNode(self::$rawPages);
         }
 
-        $pages = [];
-        foreach (glob(resource_path('content/pages-*.php')) as $file) {
-            $pages += require $file;
-        }
-
-        return self::$pages = $pages;
+        return self::$localizedPages[$locale];
     }
 
     public static function page(string $path): ?array
@@ -96,5 +128,40 @@ class Site
         }
 
         return false;
+    }
+
+    private static function translateNode(mixed $node, ?string $key = null): mixed
+    {
+        if (is_array($node)) {
+            $result = [];
+            foreach ($node as $k => $v) {
+                if (is_string($k) && in_array($k, self::NON_TRANSLATABLE_KEYS, true)) {
+                    $result[$k] = $v;
+                    continue;
+                }
+                if ($k === 'date' && is_string($v) && preg_match('/^\d{4}-\d{2}-\d{2}$/', $v)) {
+                    $result[$k] = $v;
+                    continue;
+                }
+                $result[$k] = self::translateNode($v, is_string($k) ? $k : null);
+            }
+
+            return $result;
+        }
+
+        if (is_string($node) && trim($node) !== '') {
+            if (
+                preg_match('/^US\$\s*\d+$/', $node)
+                || preg_match('/^\d{2}:\d{2}\s*[–-]\s*\d{2}:\d{2}$/', $node)
+                || $node === '—'
+                || filter_var($node, FILTER_VALIDATE_EMAIL)
+            ) {
+                return $node;
+            }
+
+            return __($node);
+        }
+
+        return $node;
     }
 }
