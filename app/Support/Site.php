@@ -2,6 +2,14 @@
 
 namespace App\Support;
 
+use App\Models\AbstractSubmission;
+use App\Models\CommitteeMember;
+use App\Models\PresentationSchedule;
+use App\Models\SitePage;
+use App\Models\SiteSetting;
+use Illuminate\Support\Facades\Schema;
+use Throwable;
+
 /**
  * Central source for the ICSoLT navigation tree and the content pages.
  *
@@ -45,24 +53,335 @@ class Site
         return self::$localizedMenu[$locale];
     }
 
+    /** @return array<string, array> raw default content pages loaded from resources/content/pages-*.php */
+    public static function rawContentPages(): array
+    {
+        if (self::$rawPages === null) {
+            $pages = [];
+            foreach (glob(resource_path('content/pages-*.php')) as $file) {
+                $pages += require $file;
+            }
+            self::$rawPages = $pages;
+        }
+
+        return self::$rawPages;
+    }
+
     /** @return array<string, array> every content page keyed by its URL path (no leading slash) */
     public static function pages(): array
     {
         $locale = app()->getLocale();
 
         if (! isset(self::$localizedPages[$locale])) {
-            if (self::$rawPages === null) {
-                $pages = [];
-                foreach (glob(resource_path('content/pages-*.php')) as $file) {
-                    $pages += require $file;
-                }
-                self::$rawPages = $pages;
+            $basePages = self::applyDynamicSettings(self::rawContentPages());
+            $customPages = SitePage::allAsContentArray();
+
+            foreach ($customPages as $path => $customPage) {
+                $basePages[$path] = $customPage;
             }
 
-            self::$localizedPages[$locale] = self::translateNode(self::$rawPages);
+            $basePages = self::appendLivePublishedBlocks($basePages);
+
+            self::$localizedPages[$locale] = self::translateNode($basePages);
         }
 
         return self::$localizedPages[$locale];
+    }
+
+    /**
+     * Inject live Show-enabled Committee Members & Accepted Presenters into public pages.
+     *
+     * @param  array<string, array>  $pages
+     * @return array<string, array>
+     */
+    private static function appendLivePublishedBlocks(array $pages): array
+    {
+        try {
+            // 1. Live Show-enabled Committee & Reviewer roster inside Committee Structure (no duplicate top grid)
+            if (isset($pages['conference/committee']) && Schema::hasTable('committee_members')) {
+                $visibleCommittee = CommitteeMember::query()
+                    ->with('user')
+                    ->where('status', CommitteeMember::STATUS_APPROVED)
+                    ->where('is_visible', true)
+                    ->orderBy('id')
+                    ->get();
+
+                foreach ($pages['conference/committee']['blocks'] as $bIdx => $block) {
+                    if (($block['type'] ?? null) === 'cards' && ! empty($block['items'])) {
+                        foreach ($block['items'] as $cIdx => $card) {
+                            $titleLower = strtolower((string) ($card['title'] ?? ''));
+                            $matched = $visibleCommittee->filter(function (CommitteeMember $m) use ($titleLower): bool {
+                                $div = strtolower((string) $m->division);
+                                if (str_contains($titleLower, 'steering')) {
+                                    return str_contains($div, 'steering') || str_contains($div, 'advisory');
+                                }
+                                if (str_contains($titleLower, 'organising')) {
+                                    return str_contains($div, 'organising') || str_contains($div, 'operations');
+                                }
+                                if (str_contains($titleLower, 'reviewer') || str_contains($titleLower, 'scientific')) {
+                                    return $m->isReviewerRole();
+                                }
+
+                                return false;
+                            });
+
+                            $pages['conference/committee']['blocks'][$bIdx]['items'][$cIdx]['members'] = $matched->map(fn (CommitteeMember $m): array => array_filter([
+                                'name' => $m->name,
+                                'role' => $m->role_title ?: $m->division,
+                                'affiliation' => $m->affiliation,
+                                'track' => $m->track ?: null,
+                                'bio' => $m->bio ?: null,
+                                'photo' => $m->resolvedPhoto(),
+                            ], fn ($v) => $v !== null))->values()->all();
+                        }
+                    }
+                }
+            }
+
+            // 2. Live Show-enabled Accepted Presenters on /conference/speakers & /conference/tentative-program (100% DB-driven)
+            if (Schema::hasTable('abstract_submissions') && Schema::hasColumn('abstract_submissions', 'is_published_public')) {
+                $publishedSpeakers = AbstractSubmission::query()
+                    ->where('status', AbstractSubmission::STATUS_ACCEPTED)
+                    ->where('is_published_public', true)
+                    ->with(['author', 'presentationSchedule.room'])
+                    ->orderBy('track')
+                    ->orderBy('author_name')
+                    ->get();
+
+                if (isset($pages['conference/speakers'])) {
+                    if ($publishedSpeakers->isNotEmpty()) {
+                        $speakerPeople = $publishedSpeakers->values()->map(function (AbstractSubmission $sub, int $idx): array {
+                            $sched = $sub->presentationSchedule;
+                            $scheduleInfo = $sched
+                                ? ($sched->room?->name . ' · ' . $sched->formattedDate() . ' (' . $sched->formattedTimeRange() . ' WITA)')
+                                : $sub->formatLabel();
+
+                            return [
+                                'role' => $sub->track,
+                                'name' => $sub->author_name,
+                                'affiliation' => $sub->affiliation . ' · ' . $scheduleInfo,
+                                'talk' => '“' . $sub->title . '”',
+                                'photo' => $sub->author?->profile_photo ?: ('images/portraits/member-' . (($idx % 8) + 1) . '.svg'),
+                                'read_more' => $sub->abstract_text,
+                            ];
+                        })->all();
+
+                        array_unshift($pages['conference/speakers']['blocks'], [
+                            'type' => 'people',
+                            'heading' => 'Confirmed Presenters & Accepted Speakers',
+                            'intro' => 'Accepted presenters published by the ICSoLT Super Admin along with their assigned parallel sessions.',
+                            'slider' => true,
+                            'items' => $speakerPeople,
+                        ]);
+                    } else {
+                        array_unshift($pages['conference/speakers']['blocks'], [
+                            'type' => 'notice',
+                            'text' => 'Belum ada pembicara yang dipublikasikan. Pembicara akan otomatis tampil di sini setelah Super Admin menyetujui (ACC) abstrak dan mengaktifkan tombol Show.',
+                        ]);
+                    }
+                }
+
+                if ($publishedSpeakers->isNotEmpty() && isset($pages['conference/tentative-program']) && Schema::hasTable('presentation_schedules')) {
+                    $publishedSchedules = PresentationSchedule::query()
+                        ->with(['room', 'submission'])
+                        ->whereHas('submission', fn ($q) => $q
+                            ->where('status', AbstractSubmission::STATUS_ACCEPTED)
+                            ->where('is_published_public', true))
+                        ->orderBy('presentation_date')
+                        ->orderBy('conference_room_id')
+                        ->orderBy('start_time')
+                        ->get();
+
+                    if ($publishedSchedules->isNotEmpty()) {
+                        $rows = $publishedSchedules->map(fn (PresentationSchedule $s): array => [
+                            ($s->room?->name ?? '—') . ($s->effectiveSessionChair() ? ' (Chair: ' . $s->effectiveSessionChair() . ')' : ''),
+                            $s->formattedDate() . ' · ' . $s->formattedTimeRange(),
+                            $s->submission?->author_name . ' (' . ($s->submission?->affiliation ?? '') . ')',
+                            $s->submission?->title ?? '',
+                        ])->all();
+
+                        array_splice($pages['conference/tentative-program']['blocks'], 1, 0, [[
+                            'type' => 'table',
+                            'heading' => 'Confirmed Parallel Sessions & Speakers',
+                            'intro' => 'Live parallel room schedule published by the organising committee.',
+                            'head' => ['Room & Session Chair', 'Date & Slot (WITA)', 'Presenter', 'Presentation Title'],
+                            'rows' => $rows,
+                        ]]);
+                    }
+                }
+            }
+        } catch (Throwable) {
+            // Ignore during early boot before migrations run
+        }
+
+        return $pages;
+    }
+
+    public static function clearCache(): void
+    {
+        self::$localizedMenu = [];
+        self::$localizedPages = [];
+    }
+
+    /**
+     * Overlay live Super Admin website settings onto content pages before translation.
+     *
+     * @param  array<string, array>  $pages
+     * @return array<string, array>
+     */
+    private static function applyDynamicSettings(array $pages): array
+    {
+        $s = SiteSetting::allValues();
+        $waUrl = SiteSetting::whatsappUrl('Hello ' . $s['site_short_name'] . ' Secretariat, I would like to ask about venue and accommodation.');
+
+        // 1. Contact page
+        if (isset($pages['contact']['blocks'][0]['items'])) {
+            $contactFacts = [
+                ['Email', $s['contact_email']],
+                ['WhatsApp / Phone', $s['contact_phone']],
+                ['Location', $s['contact_address']],
+                ['Response time', $s['contact_response_time']],
+            ];
+            if ($s['instagram_url'] !== '') {
+                $contactFacts[] = ['Instagram', $s['instagram_url']];
+            }
+            if ($s['linkedin_url'] !== '') {
+                $contactFacts[] = ['LinkedIn', $s['linkedin_url']];
+            }
+            if ($s['youtube_url'] !== '') {
+                $contactFacts[] = ['YouTube', $s['youtube_url']];
+            }
+            $pages['contact']['blocks'][0]['items'] = $contactFacts;
+        }
+
+        // 2. Dates of Importance page
+        if (isset($pages['conference/dates-of-importance']['blocks'][0]['items'])) {
+            $dates = [
+                $s['abstract_deadline_label'],
+                $s['acceptance_notice_label'],
+                $s['early_registration_label'],
+                $s['camera_ready_label'],
+                $s['conference_dates_label'],
+            ];
+            foreach ($dates as $idx => $dateLabel) {
+                if (isset($pages['conference/dates-of-importance']['blocks'][0]['items'][$idx])) {
+                    $pages['conference/dates-of-importance']['blocks'][0]['items'][$idx]['date'] = $dateLabel;
+                }
+            }
+        }
+
+        // 3. Venue page
+        if (isset($pages['conference/venue'])) {
+            if (isset($pages['conference/venue']['blocks'][0]['items'])) {
+                $pages['conference/venue']['blocks'][0]['items'] = [
+                    ['Destination', $s['destination']],
+                    ['Conference area', $s['venue_area']],
+                    ['Proposed dates', $s['conference_dates_label']],
+                    ['Format', $s['conference_format']],
+                    ['Specific venue', $s['venue_specific']],
+                    ['Secretariat WhatsApp', $s['contact_phone']],
+                ];
+            }
+            if (isset($pages['conference/venue']['blocks'][2]['items'][2]['href'])) {
+                $pages['conference/venue']['blocks'][2]['items'][2]['href'] = $waUrl;
+            }
+        }
+
+        // 4. Payment Info pages (bank details & early registration date)
+        foreach (['conference/payment-info', 'join/attendee/payment-info'] as $paymentPath) {
+            if (! isset($pages[$paymentPath]['blocks'])) {
+                continue;
+            }
+            foreach ($pages[$paymentPath]['blocks'] as $bIdx => $block) {
+                if (($block['type'] ?? null) === 'facts' && ($block['heading'] ?? '') === 'Bank account details') {
+                    $pages[$paymentPath]['blocks'][$bIdx]['items'] = [
+                        ['Account name', $s['bank_account_holder']],
+                        ['Bank name and branch', $s['bank_name']],
+                        ['Account number / IBAN', $s['bank_account_number']],
+                        ['SWIFT / BIC code', $s['bank_swift_code'] ?: 'Provided on the official invoice only'],
+                    ];
+                }
+            }
+        }
+
+        // 5. Attendee Fee & Co-Host Fee tables
+        if (isset($pages['join/attendee/attendee-fee']['blocks'][0]['rows'])) {
+            $pages['join/attendee/attendee-fee']['blocks'][0]['head'] = [
+                'Category',
+                'Early rate (until ' . $s['early_registration_label'] . ')',
+                'Standard rate',
+            ];
+            $pages['join/attendee/attendee-fee']['blocks'][0]['rows'] = [
+                ['In-person attendee', 'US$ ' . $s['fee_attendee_early'], 'US$ ' . $s['fee_attendee_standard']],
+                ['Virtual attendee', 'US$ ' . $s['fee_virtual_attendee_early'], 'US$ ' . $s['fee_virtual_attendee_standard']],
+            ];
+        }
+
+        if (isset($pages['join/co-host/co-host-fee']['blocks'][1]['rows'])) {
+            $pages['join/co-host/co-host-fee']['blocks'][1]['head'] = [
+                'Category',
+                'Early rate (until ' . $s['early_registration_label'] . ')',
+                'Standard rate',
+            ];
+            $pages['join/co-host/co-host-fee']['blocks'][1]['rows'] = [
+                ['In-person presenter', 'US$ ' . $s['fee_presenter_early'], 'US$ ' . $s['fee_presenter_standard']],
+                ['In-person attendee', 'US$ ' . $s['fee_attendee_early'], 'US$ ' . $s['fee_attendee_standard']],
+                ['Virtual presenter', 'US$ ' . $s['fee_virtual_presenter_early'], 'US$ ' . $s['fee_virtual_presenter_standard']],
+                ['Virtual attendee', 'US$ ' . $s['fee_virtual_attendee_early'], 'US$ ' . $s['fee_virtual_attendee_standard']],
+            ];
+        }
+
+        // 6. Presenter Fee table
+        if (isset($pages['join/presenter/presenter-fee']['blocks'][0]['rows'])) {
+            $pages['join/presenter/presenter-fee']['blocks'][0]['head'] = [
+                'Category',
+                'Early rate (until ' . $s['early_registration_label'] . ')',
+                'Standard rate',
+            ];
+            $pages['join/presenter/presenter-fee']['blocks'][0]['rows'] = [
+                ['In-person presenter', 'US$ ' . $s['fee_presenter_early'], 'US$ ' . $s['fee_presenter_standard']],
+                ['Student presenter', 'US$ ' . $s['fee_student_early'], 'US$ ' . $s['fee_student_standard']],
+                ['Virtual presenter', 'US$ ' . $s['fee_virtual_presenter_early'], 'US$ ' . $s['fee_virtual_presenter_standard']],
+            ];
+        }
+
+        // 7. Global recursive replacement for default dates, email, phone & WhatsApp across all non-customized content pages
+        $waBase = SiteSetting::whatsappUrl();
+        $replacements = [
+            '19–21 August 2027' => $s['conference_dates_label'],
+            '19–21 Aug 2027' => $s['conference_dates_short'],
+            '30 April 2027' => $s['abstract_deadline_label'],
+            '21 May 2027' => $s['acceptance_notice_label'],
+            '15 June 2027' => $s['early_registration_label'],
+            '10 July 2027' => $s['camera_ready_label'],
+            'secretariat@icsolt-conference.org' => $s['contact_email'],
+            'https://wa.me/628113802027' => $waBase,
+            '+62 811-380-2027' => $s['contact_phone'],
+        ];
+
+        $pages = self::replaceTokensRecursively($pages, $replacements);
+
+        return $pages;
+    }
+
+    /**
+     * @param  array<string, string>  $replacements
+     */
+    private static function replaceTokensRecursively(mixed $value, array $replacements): mixed
+    {
+        if (is_array($value)) {
+            foreach ($value as $k => $v) {
+                $value[$k] = self::replaceTokensRecursively($v, $replacements);
+            }
+
+            return $value;
+        }
+
+        if (is_string($value)) {
+            return strtr($value, $replacements);
+        }
+
+        return $value;
     }
 
     public static function page(string $path): ?array

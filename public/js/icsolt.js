@@ -333,14 +333,21 @@
         syncSummary();
     });
 
-    // Seeded login quick-fill buttons
-    document.querySelectorAll("[data-fill-login]").forEach((btn) => {
+    // Password visibility toggle on login form
+    document.querySelectorAll("[data-toggle-password]").forEach((btn) => {
         btn.addEventListener("click", () => {
-            const emailInput = document.querySelector("#login-email");
-            const passwordInput = document.querySelector("#login-password");
-            if (emailInput) emailInput.value = btn.dataset.email || "";
-            if (passwordInput) passwordInput.value = btn.dataset.password || "";
-            emailInput?.focus();
+            const targetId = btn.getAttribute("data-toggle-password");
+            const input = targetId ? document.getElementById(targetId) : null;
+            if (!input) return;
+
+            const show = input.type === "password";
+            input.type = show ? "text" : "password";
+            btn.setAttribute("aria-pressed", show ? "true" : "false");
+
+            const openIcon = btn.querySelector(".icon-eye-open");
+            const closedIcon = btn.querySelector(".icon-eye-closed");
+            if (openIcon) openIcon.hidden = show;
+            if (closedIcon) closedIcon.hidden = !show;
         });
     });
 })();

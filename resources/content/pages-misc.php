@@ -40,7 +40,7 @@ return [
                     'cta' => 'Explore opportunities',
                 ],
             ]],
-            ['type' => 'notice', 'text' => 'Subscribe to conference updates from the footer of any page. This preview does not send or store email addresses.'],
+            ['type' => 'notice', 'text' => 'Subscribe to conference updates from the footer of any page to receive official ICSoLT 2027 announcements from the secretariat.'],
         ],
     ],
 

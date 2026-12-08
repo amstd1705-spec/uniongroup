@@ -1,27 +1,85 @@
 @use('App\Support\Site')
+@php
+    $isDirectoryCards = collect($block['items'] ?? [])->contains(fn ($it) => array_key_exists('members', $it));
+@endphp
 @isset($block['heading'])<h2>{{ $block['heading'] }}</h2>@endisset
 @isset($block['intro'])<p class="block-intro">{{ $block['intro'] }}</p>@endisset
+
+@if ($isDirectoryCards)
+    <div class="committee-directory">
+        @foreach ($block['items'] as $item)
+            <section class="committee-group">
+                <header class="committee-group-head">
+                    <div>
+                        @isset($item['tag'])<span class="committee-group-kicker">{{ $item['tag'] }}</span>@endisset
+                        <h3>{{ $item['title'] }}</h3>
+                        <p>{{ $item['text'] }}</p>
+                    </div>
+                    <span class="committee-group-count">{{ count($item['members'] ?? []) }}</span>
+                </header>
+
+                @if (! empty($item['members']))
+                    <div class="division-members">
+                        @foreach ($item['members'] as $member)
+                            @php
+                                $bioText = trim((string) ($member['bio'] ?? ''));
+                                $needsToggle = mb_strlen($bioText) > 75 || str_contains($bioText, "\n");
+                            @endphp
+                            <article class="division-member" data-member-card>
+                                <img class="division-member-photo" src="{{ asset($member['photo']) }}" alt="{{ $member['name'] }}" loading="lazy">
+                                <div class="division-member-info">
+                                    <strong>{{ $member['name'] }}</strong>
+                                    <span class="division-member-role">{{ $member['role'] }}</span>
+                                    <span class="division-member-aff">{{ $member['affiliation'] }}</span>
+                                    @if (! empty($member['track']))
+                                        <span class="division-member-track">{{ $member['track'] }}</span>
+                                    @endif
+                                    @if ($bioText !== '')
+                                        <p class="division-member-bio">{{ $bioText }}</p>
+                                    @endif
+                                    @if ($needsToggle)
+                                        <button
+                                            type="button"
+                                            class="division-readmore-btn"
+                                            data-member-toggle
+                                            aria-expanded="false"
+                                            data-label-more="{{ __('Read more') }}"
+                                            data-label-less="{{ __('Show less') }}"
+                                        >{{ __('Read more') }}</button>
+                                    @endif
+                                </div>
+                            </article>
+                        @endforeach
+                    </div>
+                @else
+                    <p class="division-empty">{{ __('No members published in this division yet.') }}</p>
+                @endif
+            </section>
+        @endforeach
+    </div>
+
+    @once
+        <script>
+            (function () {
+                document.querySelectorAll('[data-member-toggle]').forEach((btn) => {
+                    btn.addEventListener('click', () => {
+                        const card = btn.closest('[data-member-card]');
+                        if (!card) return;
+                        const expanded = card.classList.toggle('is-expanded');
+                        btn.setAttribute('aria-expanded', expanded ? 'true' : 'false');
+                        btn.textContent = expanded ? (btn.dataset.labelLess || 'Show less') : (btn.dataset.labelMore || 'Read more');
+                    });
+                });
+            })();
+        </script>
+    @endonce
+@else
 <div class="info-grid info-grid-{{ $block['cols'] ?? 2 }}">
     @foreach ($block['items'] as $item)
         <article class="info-card">
             @isset($item['tag'])<span class="info-tag">{{ $item['tag'] }}</span>@endisset
             <h3>{{ $item['title'] }}</h3>
             <p>{{ $item['text'] }}</p>
-
-            @isset($item['members'])
-                <div class="division-members">
-                    @foreach ($item['members'] as $member)
-                        <div class="division-member">
-                            <img class="division-member-photo" src="{{ asset($member['photo']) }}" alt="{{ $member['name'] }}" loading="lazy">
-                            <div>
-                                <strong>{{ $member['name'] }}</strong>
-                                <span>{{ $member['role'] }}</span>
-                                <small>{{ $member['affiliation'] }}</small>
-                            </div>
-                        </div>
-                    @endforeach
-                </div>
-            @endisset
 
             @isset($item['read_more'])
                 <details class="card-read-more">
@@ -58,3 +116,4 @@
         </article>
     @endforeach
 </div>
+@endif

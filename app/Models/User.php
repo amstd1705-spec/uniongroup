@@ -4,6 +4,7 @@ namespace App\Models;
 
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
@@ -33,6 +34,7 @@ class User extends Authenticatable
         'name',
         'email',
         'role',
+        'profile_photo',
         'password',
     ];
 
@@ -64,8 +66,81 @@ class User extends Authenticatable
         return $this->role === $role;
     }
 
+    public function isSuperAdmin(): bool
+    {
+        return $this->role === self::ROLE_SUPER_ADMIN;
+    }
+
+    public function isKeuangan(): bool
+    {
+        return $this->role === self::ROLE_KEUANGAN;
+    }
+
+    public function isReviewer(): bool
+    {
+        return $this->role === self::ROLE_REVIEWER;
+    }
+
+    public function isPeserta(): bool
+    {
+        return $this->role === self::ROLE_PESERTA;
+    }
+
+    public function homePath(): string
+    {
+        return self::homePathForRole((string) $this->role);
+    }
+
+    public function avatarUrl(): ?string
+    {
+        if (! $this->profile_photo) {
+            return null;
+        }
+
+        if (str_starts_with($this->profile_photo, 'http://') || str_starts_with($this->profile_photo, 'https://')) {
+            return $this->profile_photo;
+        }
+
+        return asset($this->profile_photo);
+    }
+
+    public static function homePathForRole(string $role): string
+    {
+        return match ($role) {
+            self::ROLE_SUPER_ADMIN => '/portal/admin',
+            self::ROLE_KEUANGAN => '/portal/keuangan',
+            self::ROLE_REVIEWER => '/portal/reviewer',
+            default => '/portal/peserta',
+        };
+    }
+
     public function roleLabel(): string
     {
         return self::ROLES[$this->role] ?? ucfirst(str_replace('_', ' ', (string) $this->role));
+    }
+
+    public function abstractSubmissions(): HasMany
+    {
+        return $this->hasMany(AbstractSubmission::class, 'user_id');
+    }
+
+    public function assignedAbstracts(): HasMany
+    {
+        return $this->hasMany(AbstractSubmission::class, 'reviewer_id');
+    }
+
+    public function reviews(): HasMany
+    {
+        return $this->hasMany(AbstractReview::class, 'reviewer_id');
+    }
+
+    public function paymentInvoices(): HasMany
+    {
+        return $this->hasMany(PaymentInvoice::class, 'user_id');
+    }
+
+    public function itineraries(): HasMany
+    {
+        return $this->hasMany(ParticipantItinerary::class, 'user_id');
     }
 }

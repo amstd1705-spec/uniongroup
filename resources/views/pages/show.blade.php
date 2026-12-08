@@ -1,7 +1,7 @@
 @extends('layouts.app')
 @use('App\Support\Site')
 
-@section('title', $page['title'] . ' | ICSoLT 2027')
+@section('title', $page['title'] . ' | ' . \App\Models\SiteSetting::getValue('site_short_name'))
 @section('meta_description', $page['lead'])
 
 @section('content')

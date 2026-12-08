@@ -1,11 +1,13 @@
 @use('App\Http\Controllers\AuthController')
+@use('App\Models\SiteSetting')
 @use('App\Support\Site')
 @php($portalUser = AuthController::currentUser(request()))
+@php($contactEmail = SiteSetting::getValue('contact_email'))
 <div class="utility-bar">
     <div class="container utility-inner">
-        <span>{{ __('Proposed edition · 19–21 August 2027 · Bali, Indonesia') }}</span>
+        <span>{{ SiteSetting::utilityBarSummary() }}</span>
         <div class="utility-links">
-            <a href="mailto:secretariat@icsolt-conference.org">{{ __('Proposed contact: secretariat@icsolt-conference.org') }}</a>
+            <a href="mailto:{{ $contactEmail }}">{{ $contactEmail }}</a>
             <a href="{{ Site::href('join/attendee/attendee-registration') }}">{{ __('Online participation') }}</a>
         </div>
     </div>

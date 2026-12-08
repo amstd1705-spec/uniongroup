@@ -54,6 +54,8 @@ return [
             ['label' => 'Payment Info', 'path' => 'join/sponsor/payment-info'],
         ]],
         ['label' => 'Join as Partner', 'path' => 'join/partner'],
+        ['label' => 'Join as Committee', 'path' => 'join/committee'],
+        ['label' => 'Join as Reviewer', 'path' => 'join/reviewer'],
     ]],
 
     ['label' => 'Host and Co-Host', 'path' => 'host-and-co-host'],

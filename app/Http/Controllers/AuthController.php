@@ -10,42 +10,14 @@ use Illuminate\View\View;
 
 class AuthController extends Controller
 {
-    public const DEMO_ACCOUNTS = [
-        [
-            'name' => 'Super Admin ICSoLT',
-            'email' => 'superadmin@icsolt-conference.org',
-            'role' => User::ROLE_SUPER_ADMIN,
-            'password' => 'password',
-        ],
-        [
-            'name' => 'Dr. Reviewer ICSoLT',
-            'email' => 'reviewer@icsolt-conference.org',
-            'role' => User::ROLE_REVIEWER,
-            'password' => 'password',
-        ],
-        [
-            'name' => 'Peserta ICSoLT',
-            'email' => 'peserta@icsolt-conference.org',
-            'role' => User::ROLE_PESERTA,
-            'password' => 'password',
-        ],
-        [
-            'name' => 'Tim Keuangan ICSoLT',
-            'email' => 'keuangan@icsolt-conference.org',
-            'role' => User::ROLE_KEUANGAN,
-            'password' => 'password',
-        ],
-    ];
-
     public function showLogin(Request $request): View|RedirectResponse
     {
-        if (self::currentUser($request) !== null) {
-            return redirect()->route('dashboard');
+        $user = self::currentUser($request);
+        if ($user !== null) {
+            return redirect(User::homePathForRole($user['role']));
         }
 
-        return view('auth.login', [
-            'demoAccounts' => self::DEMO_ACCOUNTS,
-        ]);
+        return view('auth.login');
     }
 
     public function login(Request $request): RedirectResponse
@@ -57,30 +29,14 @@ class AuthController extends Controller
 
         $remember = $request->boolean('remember');
 
-        try {
-            if (Auth::attempt($credentials, $remember)) {
-                $request->session()->regenerate();
-                $request->session()->forget('portal_user');
+        if (Auth::attempt($credentials, $remember)) {
+            $request->session()->regenerate();
+            $request->session()->forget('portal_user');
 
-                return redirect()->intended(route('dashboard'));
-            }
-        } catch (\Throwable) {
-            // Fall back to built-in demo accounts when the SQL database is unavailable or unmigrated.
-            foreach (self::DEMO_ACCOUNTS as $account) {
-                if (
-                    strcasecmp($account['email'], $credentials['email']) === 0
-                    && $credentials['password'] === $account['password']
-                ) {
-                    $request->session()->regenerate();
-                    $request->session()->put('portal_user', [
-                        'name' => $account['name'],
-                        'email' => $account['email'],
-                        'role' => $account['role'],
-                    ]);
+            /** @var User $user */
+            $user = Auth::user();
 
-                    return redirect()->intended(route('dashboard'));
-                }
-            }
+            return redirect($user->homePath());
         }
 
         return back()
@@ -106,19 +62,23 @@ class AuthController extends Controller
     public static function currentUser(Request $request): ?array
     {
         if (Auth::check()) {
+            /** @var User $user */
             $user = Auth::user();
 
             return [
+                'id' => $user->id,
                 'name' => $user->name,
                 'email' => $user->email,
                 'role' => $user->role,
                 'role_label' => $user->roleLabel(),
+                'home_path' => $user->homePath(),
             ];
         }
 
         $sessionUser = $request->session()->get('portal_user');
         if (is_array($sessionUser) && isset($sessionUser['role'])) {
             $sessionUser['role_label'] = User::ROLES[$sessionUser['role']] ?? ucfirst($sessionUser['role']);
+            $sessionUser['home_path'] = User::homePathForRole($sessionUser['role']);
 
             return $sessionUser;
         }

@@ -2,7 +2,6 @@
 
 namespace Tests\Feature;
 
-use App\Models\User;
 use Database\Seeders\DatabaseSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -118,10 +117,10 @@ class ConferenceFeaturesTest extends TestCase
         $this->seed(DatabaseSeeder::class);
 
         $accounts = [
-            ['email' => 'superadmin@icsolt-conference.org', 'role' => User::ROLE_SUPER_ADMIN, 'label' => 'Super Admin'],
-            ['email' => 'reviewer@icsolt-conference.org', 'role' => User::ROLE_REVIEWER, 'label' => 'Reviewer'],
-            ['email' => 'peserta@icsolt-conference.org', 'role' => User::ROLE_PESERTA, 'label' => 'Peserta'],
-            ['email' => 'keuangan@icsolt-conference.org', 'role' => User::ROLE_KEUANGAN, 'label' => 'Keuangan'],
+            ['email' => 'superadmin@icsolt-conference.org', 'target' => '/portal/admin'],
+            ['email' => 'keuangan@icsolt-conference.org', 'target' => '/portal/keuangan'],
+            ['email' => 'reviewer@icsolt-conference.org', 'target' => '/portal/reviewer'],
+            ['email' => 'peserta@icsolt-conference.org', 'target' => '/portal/peserta'],
         ];
 
         $this->withSession(['locale' => 'en'])->get('/login')->assertOk()->assertSee('Portal Login');
@@ -133,13 +132,11 @@ class ConferenceFeaturesTest extends TestCase
                 'password' => 'password',
             ]);
 
-            $loginResponse->assertRedirect('/dashboard');
+            $loginResponse->assertRedirect($account['target']);
             $this->assertAuthenticated();
 
-            $this->get('/dashboard')
-                ->assertOk()
-                ->assertSee($account['email'])
-                ->assertSee($account['label']);
+            $this->get($account['target'])->assertOk();
+            $this->get('/dashboard')->assertRedirect($account['target']);
 
             $this->post('/logout')->assertRedirect('/');
             $this->assertGuest();

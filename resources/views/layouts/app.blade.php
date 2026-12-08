@@ -20,7 +20,7 @@
     <link rel="icon" href="{{ asset('favicon.ico') }}" sizes="any">
     <link rel="apple-touch-icon" href="{{ asset('images/icsolt-emblem.png') }}">
     <meta property="og:image" content="{{ asset('images/icsolt-logo-full.png') }}">
-    <link rel="stylesheet" href="{{ asset('css/icsolt.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/icsolt.css') }}?v={{ filemtime(public_path('css/icsolt.css')) }}">
     @stack('head')
 </head>
 <body>

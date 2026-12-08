@@ -1,11 +1,15 @@
+@use('App\Models\SiteSetting')
 @use('App\Support\Site')
+@php
+    $siteCfg = SiteSetting::allValues();
+@endphp
 <footer class="site-footer" id="contact">
     <div class="container footer-main">
         <div class="footer-brand">
             <a class="footer-logo" href="{{ route('home') }}" aria-label="{{ __('ICSoLT home') }}">
-                <img src="{{ asset('images/ics.jpeg') }}" alt="{{ __('ICSoLT – International Conference on Social Sciences, Language, and Tourism') }}" width="364" height="140" loading="lazy">
+                <img src="{{ asset('images/ics.jpeg') }}" alt="{{ __($siteCfg['site_full_name']) }}" width="364" height="140" loading="lazy">
             </a>
-            <p>{{ __('An interdisciplinary meeting for researchers, educators, practitioners and communities shaping more inclusive, thoughtful futures.') }}</p>
+            <p>{{ __($siteCfg['footer_tagline']) }}</p>
         </div>
         <div class="footer-column">
             <h2>{{ __('Conference Info') }}</h2>
@@ -24,26 +28,41 @@
             <a href="{{ Site::href('join/co-host/co-host-registration') }}">{{ __('Join as Co-Host') }}</a>
             <a href="{{ Site::href('join/sponsor/sponsor-registration') }}">{{ __('Join as Sponsor') }}</a>
             <a href="{{ Site::href('join/partner') }}">{{ __('Join as Partner') }}</a>
+            <a href="{{ Site::href('join/committee') }}">{{ __('Join as Committee') }}</a>
+            <a href="{{ Site::href('join/reviewer') }}">{{ __('Join as Reviewer') }}</a>
         </div>
         <div class="footer-column footer-contact">
             <h2>{{ __('Contact the secretariat') }}</h2>
-            <a href="mailto:secretariat@icsolt-conference.org">secretariat@icsolt-conference.org</a>
-            <p>{{ __('Sample contact address: replace with a verified organiser email before launch. Event details remain subject to confirmation.') }}</p>
-            <form class="newsletter-form" data-demo-form>
+            <a href="mailto:{{ $siteCfg['contact_email'] }}">{{ $siteCfg['contact_email'] }}</a>
+            <a href="{{ SiteSetting::whatsappUrl('Hello ' . $siteCfg['site_short_name'] . ' Secretariat') }}" target="_blank" rel="noopener noreferrer">{{ $siteCfg['contact_phone'] }} (WhatsApp)</a>
+            @if ($siteCfg['instagram_url'] || $siteCfg['linkedin_url'] || $siteCfg['youtube_url'])
+                <div style="display: flex; flex-wrap: wrap; gap: 10px; margin-top: 4px; font-size: 13px;">
+                    @if ($siteCfg['instagram_url'])<a href="{{ $siteCfg['instagram_url'] }}" target="_blank" rel="noopener noreferrer">Instagram</a>@endif
+                    @if ($siteCfg['linkedin_url'])<a href="{{ $siteCfg['linkedin_url'] }}" target="_blank" rel="noopener noreferrer">LinkedIn</a>@endif
+                    @if ($siteCfg['youtube_url'])<a href="{{ $siteCfg['youtube_url'] }}" target="_blank" rel="noopener noreferrer">YouTube</a>@endif
+                </div>
+            @endif
+            <p>{{ __($siteCfg['contact_email_note']) }}</p>
+            <form class="newsletter-form" method="POST" action="{{ route('enquiry.submit') }}">
+                @csrf
+                <input type="hidden" name="enquiry_type" value="newsletter">
                 <label for="newsletter-email">{{ __('Receive conference updates') }}</label>
                 <div class="newsletter-control">
                     <input id="newsletter-email" name="email" type="email" placeholder="{{ __('Your academic email') }}" required autocomplete="email">
-                    <button type="submit" aria-label="{{ __('Preview newsletter subscription') }}">{{ __('Join') }}</button>
+                    <button type="submit" aria-label="{{ __('Subscribe to conference updates') }}">{{ __('Join') }}</button>
                 </div>
-                <small class="newsletter-notice">{{ __('Preview only; no email is sent or stored.') }}</small>
-                <p class="form-feedback" aria-live="polite"></p>
+                @if (session('newsletter_success'))
+                    <small class="newsletter-notice" style="color: #86efac;">{{ session('newsletter_success') }}</small>
+                @else
+                    <small class="newsletter-notice">{{ __('Receive official ICSoLT 2027 announcements from the secretariat.') }}</small>
+                @endif
             </form>
         </div>
     </div>
     <div class="footer-bottom">
         <div class="container footer-bottom-inner">
-            <span>{{ __('© 2027 ICSoLT · International Conference on Social Sciences, Language, and Tourism') }}</span>
-            <span>{{ __('Dates, venue, speakers and rates are provisional and subject to confirmation.') }}</span>
+            <span>{{ __($siteCfg['footer_copyright']) }}</span>
+            <span>{{ __($siteCfg['footer_disclaimer']) }}</span>
         </div>
     </div>
 </footer>

@@ -1,9 +1,17 @@
 <?php
 
+use App\Http\Controllers\Admin\ConferenceExportController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\LocaleController;
 use App\Http\Controllers\PageController;
+use App\Http\Controllers\PublicCommitteeController;
+use App\Http\Controllers\PublicSubmissionController;
+use App\Http\Controllers\Portal\AdminDashboardController;
+use App\Http\Controllers\Portal\KeuanganDashboardController;
+use App\Http\Controllers\Portal\PesertaDashboardController;
+use App\Http\Controllers\Portal\ProfileController;
+use App\Http\Controllers\Portal\ReviewerDashboardController;
 use App\Support\Site;
 use Illuminate\Support\Facades\Route;
 
@@ -14,15 +22,107 @@ Route::get('/locale/{locale}', [LocaleController::class, 'switch'])
 Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
 Route::post('/login', [AuthController::class, 'login'])->name('login.store');
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+Route::redirect('/admin/login', '/login');
+Route::redirect('/admin', '/dashboard');
 Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+Route::middleware(['auth'])->patch('/portal/profile', [ProfileController::class, 'update'])->name('portal.profile.update');
+
+Route::middleware(['auth'])->prefix('admin/exports')->name('admin.exports.')->group(function () {
+    Route::get('/abstracts/pdf', [ConferenceExportController::class, 'abstractsPdf'])->name('abstracts.pdf');
+    Route::get('/abstracts/excel', [ConferenceExportController::class, 'abstractsExcel'])->name('abstracts.excel');
+    Route::get('/schedules/pdf', [ConferenceExportController::class, 'schedulesPdf'])->name('schedules.pdf');
+    Route::get('/schedules/excel', [ConferenceExportController::class, 'schedulesExcel'])->name('schedules.excel');
+});
+
+// Super Admin Portal (Unified Editorial Workspace — No Filament)
+Route::middleware(['portal.role:super_admin'])->prefix('portal/admin')->name('portal.admin')->group(function () {
+    Route::get('/', [AdminDashboardController::class, 'index']);
+
+    Route::post('/abstracts', [AdminDashboardController::class, 'storeAbstract'])->name('.abstracts.store');
+    Route::patch('/abstracts/{submission}', [AdminDashboardController::class, 'updateAbstract'])->name('.abstracts.update');
+    Route::post('/abstracts/{submission}/assign', [AdminDashboardController::class, 'assignReviewer'])->name('.abstracts.assign');
+    Route::post('/abstracts/{submission}/decide', [AdminDashboardController::class, 'finalDecision'])->name('.abstracts.decide');
+    Route::post('/abstracts/{submission}/visibility', [AdminDashboardController::class, 'toggleAbstractVisibility'])->name('.abstracts.visibility');
+    Route::delete('/abstracts/{submission}', [AdminDashboardController::class, 'destroyAbstract'])->name('.abstracts.destroy');
+
+    Route::post('/committee', [AdminDashboardController::class, 'storeCommittee'])->name('.committee.store');
+    Route::patch('/committee/{committeeMember}', [AdminDashboardController::class, 'updateCommittee'])->name('.committee.update');
+    Route::post('/committee/{committeeMember}/approve', [AdminDashboardController::class, 'approveCommittee'])->name('.committee.approve');
+    Route::post('/committee/{committeeMember}/reject', [AdminDashboardController::class, 'rejectCommittee'])->name('.committee.reject');
+    Route::post('/committee/{committeeMember}/visibility', [AdminDashboardController::class, 'toggleCommitteeVisibility'])->name('.committee.visibility');
+    Route::delete('/committee/{committeeMember}', [AdminDashboardController::class, 'destroyCommittee'])->name('.committee.destroy');
+
+    Route::patch('/enquiries/{enquiry}', [AdminDashboardController::class, 'updateEnquiry'])->name('.enquiries.update');
+    Route::delete('/enquiries/{enquiry}', [AdminDashboardController::class, 'destroyEnquiry'])->name('.enquiries.destroy');
+
+    Route::post('/rooms', [AdminDashboardController::class, 'storeRoom'])->name('.rooms.store');
+    Route::patch('/rooms/{room}', [AdminDashboardController::class, 'updateRoom'])->name('.rooms.update');
+    Route::delete('/rooms/{room}', [AdminDashboardController::class, 'destroyRoom'])->name('.rooms.destroy');
+
+    Route::post('/schedules', [AdminDashboardController::class, 'storeSchedule'])->name('.schedules.store');
+    Route::post('/schedules/auto', [AdminDashboardController::class, 'autoScheduleRoom'])->name('.schedules.auto');
+    Route::delete('/schedules/{schedule}', [AdminDashboardController::class, 'destroySchedule'])->name('.schedules.destroy');
+
+    Route::post('/invoices', [KeuanganDashboardController::class, 'storeInvoice'])->name('.invoices.store');
+    Route::post('/invoices/{invoice}/verify', [KeuanganDashboardController::class, 'verifyInvoice'])->name('.invoices.verify');
+    Route::post('/invoices/{invoice}/reject', [KeuanganDashboardController::class, 'rejectInvoice'])->name('.invoices.reject');
+    Route::delete('/invoices/{invoice}', [KeuanganDashboardController::class, 'destroyInvoice'])->name('.invoices.destroy');
+    Route::get('/invoices/export', [KeuanganDashboardController::class, 'exportExcel'])->name('.invoices.export');
+
+    Route::post('/users', [AdminDashboardController::class, 'storeUser'])->name('.users.store');
+    Route::patch('/users/{user}', [AdminDashboardController::class, 'updateUser'])->name('.users.update');
+    Route::delete('/users/{user}', [AdminDashboardController::class, 'destroyUser'])->name('.users.destroy');
+
+    Route::post('/settings', [AdminDashboardController::class, 'saveSettings'])->name('.settings.save');
+    Route::post('/settings/reset', [AdminDashboardController::class, 'resetSettings'])->name('.settings.reset');
+
+    Route::post('/pages/sync', [AdminDashboardController::class, 'syncPages'])->name('.pages.sync');
+    Route::get('/pages/{sitePage}/edit', [AdminDashboardController::class, 'editPage'])->name('.pages.edit');
+    Route::patch('/pages/{sitePage}', [AdminDashboardController::class, 'updatePage'])->name('.pages.update');
+    Route::post('/pages/{sitePage}/reset', [AdminDashboardController::class, 'resetPage'])->name('.pages.reset');
+});
+
+// Keuangan Portal (Unified Editorial Workspace)
+Route::middleware(['portal.role:keuangan'])->prefix('portal/keuangan')->name('portal.keuangan')->group(function () {
+    Route::get('/', [KeuanganDashboardController::class, 'index']);
+    Route::post('/invoices', [KeuanganDashboardController::class, 'storeInvoice'])->name('.invoices.store');
+    Route::post('/invoices/{invoice}/verify', [KeuanganDashboardController::class, 'verifyInvoice'])->name('.invoices.verify');
+    Route::post('/invoices/{invoice}/reject', [KeuanganDashboardController::class, 'rejectInvoice'])->name('.invoices.reject');
+    Route::delete('/invoices/{invoice}', [KeuanganDashboardController::class, 'destroyInvoice'])->name('.invoices.destroy');
+    Route::get('/export', [KeuanganDashboardController::class, 'exportExcel'])->name('.export');
+});
+
+Route::middleware(['portal.role:reviewer'])->prefix('portal/reviewer')->group(function () {
+    Route::get('/', [ReviewerDashboardController::class, 'index'])->name('portal.reviewer');
+    Route::post('/submissions/{submission}/review', [ReviewerDashboardController::class, 'storeReview'])
+        ->name('portal.reviewer.review');
+});
+
+Route::middleware(['portal.role:peserta'])->prefix('portal/peserta')->group(function () {
+    Route::get('/', [PesertaDashboardController::class, 'index'])->name('portal.peserta');
+    Route::post('/abstracts', [PesertaDashboardController::class, 'storeAbstract'])
+        ->name('portal.peserta.abstracts.store');
+    Route::patch('/invoices/{invoice}/package', [PesertaDashboardController::class, 'changePackage'])
+        ->name('portal.peserta.invoices.package');
+    Route::post('/invoices/{invoice}/confirm', [PesertaDashboardController::class, 'confirmPayment'])
+        ->name('portal.peserta.invoices.confirm');
+    Route::post('/itineraries/{itinerary}/toggle', [PesertaDashboardController::class, 'toggleItinerary'])
+        ->name('portal.peserta.itineraries.toggle');
+    Route::patch('/profile', [PesertaDashboardController::class, 'updateProfile'])
+        ->name('portal.peserta.profile.update');
+});
 
 Route::view('/', 'home')->name('home');
 Route::view('/abstract-submission', 'forms.abstract-submission')->name('submission');
+Route::post('/abstract-submission', [PublicSubmissionController::class, 'submitAbstract'])->name('submission.store');
 Route::view('/registration', 'forms.registration')->name('registration');
+Route::post('/registration', [PublicSubmissionController::class, 'submitRegistration'])->name('registration.store');
+Route::post('/committee/apply', [PublicCommitteeController::class, 'apply'])->name('committee.apply');
+Route::post('/enquiry/submit', [PublicSubmissionController::class, 'submitEnquiry'])->name('enquiry.submit');
 
 // Content pages (Conference Info, Join Conference, Host and Co-Host, News, Additional Program, Contact).
 // Their URLs, titles and text live in resources/content/ and the menu tree in resources/content/menu.php.
-foreach (array_keys(Site::pages()) as $path) {
+foreach (array_keys(Site::rawContentPages()) as $path) {
     Route::get($path, [PageController::class, 'show'])
         ->defaults('path', $path)
         ->name(Site::routeName($path));
@@ -36,9 +136,11 @@ Route::get('/participate/{role}', function (string $role) {
         'co-host' => 'join/co-host/co-host-registration',
         'sponsor' => 'join/sponsor/sponsor-registration',
         'partner' => 'join/partner',
+        'committee' => 'join/committee',
+        'reviewer' => 'join/reviewer',
     ];
 
     abort_unless(array_key_exists($role, $targets), 404);
 
     return redirect(url($targets[$role]), 301);
-})->where('role', 'presenter|attendee|co-host|sponsor|partner')->name('participate.show');
+})->where('role', 'presenter|attendee|co-host|sponsor|partner|committee|reviewer')->name('participate.show');

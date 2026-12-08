@@ -265,6 +265,64 @@ return [
         ],
     ],
 
+    // ---------------------------------------------------------------- Committee
+    'join/committee' => [
+        'title' => 'Join as Committee',
+        'eyebrow' => 'Join Conference',
+        'lead' => 'Contribute to the governance, operations, and hospitality of ICSoLT 2027 as an Organising Committee member or Steering Contributor.',
+        'blocks' => [
+            ['type' => 'cards', 'heading' => 'Committee divisions open for applications', 'cols' => 2, 'items' => [
+                ['title' => 'Organising Committee (Operations & Hospitality)', 'tag' => 'Operations', 'text' => 'Support conference operations, venue readiness, delegate hospitality, registration desk, communications, and cultural excursions in Bali.'],
+                ['title' => 'Advisory / Steering Contributor', 'tag' => 'Governance', 'text' => 'Contribute strategic direction, institutional outreach, co-host coordination, and academic governance guidance for ICSoLT 2027.'],
+            ]],
+            ['type' => 'checklist', 'heading' => 'Benefits for committee members', 'items' => [
+                'Official certificate of appointment and appreciation as an ICSoLT 2027 Committee Member.',
+                'Acknowledgement by name and affiliation on the Conference Committee page and programme book.',
+                'Collaboration with international scholars and host/co-host institutions across Bali and online.',
+            ]],
+            ['type' => 'steps', 'heading' => 'How to join as committee', 'items' => [
+                ['title' => 'Submit your application', 'text' => 'Complete the form below with your affiliation, preferred committee division (Organising Committee or Steering Contributor), and relevant background.'],
+                ['title' => 'Super Admin review', 'text' => 'The organising secretariat reviews your profile for alignment with operational and steering needs.'],
+                ['title' => 'Confirmed committee listing', 'text' => 'Approved committee members are recorded in the official roster and published on the Conference Committee page.'],
+            ]],
+            ['type' => 'form', 'enquiry_type' => 'committee', 'id' => 'committee-form', 'heading' => 'Apply to Join the Committee', 'intro' => 'Tell us about your organisational background and whether you would like to join the Organising Committee or Steering Contributor division.'],
+            ['type' => 'links', 'items' => [
+                ['label' => 'Looking to review papers? Join as Reviewer', 'href' => '/join/reviewer'],
+                ['label' => 'View Conference Committee', 'href' => '/conference/committee'],
+                ['label' => 'Contact the secretariat', 'href' => '/contact'],
+            ]],
+        ],
+    ],
+
+    // ---------------------------------------------------------------- Reviewer
+    'join/reviewer' => [
+        'title' => 'Join as Reviewer',
+        'eyebrow' => 'Join Conference',
+        'lead' => 'Join the ICSoLT 2027 academic review panel as a Scientific Peer Reviewer or Session Chair / Moderator across our research tracks.',
+        'blocks' => [
+            ['type' => 'cards', 'heading' => 'Reviewer & session roles open', 'cols' => 2, 'items' => [
+                ['title' => 'Scientific Committee / Peer Reviewer', 'tag' => 'Peer Review', 'text' => 'Evaluate abstract and manuscript submissions through structured double-blind rubrics via the ICSoLT Reviewer Portal.'],
+                ['title' => 'Session Chair / Moderator', 'tag' => 'Programme', 'text' => 'Facilitate parallel research sessions in Session 1 and Session 2, guide scholarly Q&A discussions, and review track submissions.'],
+            ]],
+            ['type' => 'checklist', 'heading' => 'Benefits for reviewers & session chairs', 'items' => [
+                'Dedicated Reviewer Portal login account upon Super Admin approval to review assigned manuscripts.',
+                'Official certificate of appointment as an ICSoLT 2027 Scientific Reviewer / Session Chair.',
+                'Recognition by name, affiliation, and research track on the Conference Committee page and programme book.',
+            ]],
+            ['type' => 'steps', 'heading' => 'How to join as reviewer', 'items' => [
+                ['title' => 'Submit your reviewer profile', 'text' => 'Choose Scientific Committee / Peer Reviewer or Session Chair / Moderator, select your primary research track, and describe your expertise.'],
+                ['title' => 'Approval & portal activation', 'text' => 'Once approved by the Super Admin, your dedicated Reviewer Portal account is automatically activated.'],
+                ['title' => 'Review assigned abstracts', 'text' => 'Sign in to the Reviewer Portal to score manuscripts and submit editorial recommendations.'],
+            ]],
+            ['type' => 'form', 'enquiry_type' => 'reviewer', 'id' => 'reviewer-form', 'heading' => 'Apply to Join as Reviewer', 'intro' => 'Select your reviewer role and primary research track to join the ICSoLT 2027 scientific review panel.'],
+            ['type' => 'links', 'items' => [
+                ['label' => 'Looking for operations or steering? Join as Committee', 'href' => '/join/committee'],
+                ['label' => 'View Conference Committee', 'href' => '/conference/committee'],
+                ['label' => 'Call for Papers', 'href' => '/join/presenter/call-for-papers'],
+            ]],
+        ],
+    ],
+
     // ---------------------------------------------------------------- Host & Co-Host
     'host-and-co-host' => [
         'title' => 'Host and Co-Host',

@@ -13,91 +13,52 @@ return [
         'eyebrow' => 'Conference Info',
         'lead' => 'The people who steer the scientific direction, academic quality and organisation of ICSoLT.',
         'blocks' => [
-            ['type' => 'prose', 'heading' => 'How the committee works', 'paragraphs' => [
-                'ICSoLT is guided by an international committee of researchers, educators and practitioners from the three fields the conference brings together: social sciences, language and linguistics, and tourism and hospitality.',
-                'The Steering Committee sets the vision and the academic standards of the conference. The Scientific Committee reviews submissions, and the Organising Committee manages the programme, venue, communications and participant services.',
-            ], 'read_more' => [
-                'Committee divisions collaborate across time zones to ensure transparent double-blind abstract screening, balanced track representation across Session 1 and Session 2, and responsive support for both in-person delegates in Bali and virtual participants worldwide.',
-                'Proposed committee names and division assignments below represent the planning structure for ICSoLT 2027 and remain subject to formal institutional confirmation.',
-            ]],
-            ['type' => 'people', 'heading' => 'Leadership', 'items' => [
-                ['role' => 'Conference Chair', 'name' => 'Prof. Dr. I Made Santika (Proposed)', 'affiliation' => 'Bali & Indonesia · Institution to be confirmed', 'photo' => 'images/portraits/member-1.svg', 'read_more' => 'Leads overall conference direction, host-institution coordination, and international academic partnerships.'],
-                ['role' => 'Conference Co-Chair', 'name' => 'Assoc. Prof. Dr. Siti Rahmawati (Proposed)', 'affiliation' => 'Social Sciences · Institution to be confirmed', 'photo' => 'images/portraits/member-2.svg', 'read_more' => 'Coordinates interdisciplinary collaboration, keynote invitations, and co-hosting agreements.'],
-                ['role' => 'Scientific Programme Chair', 'name' => 'Dr. Kenji Takahashi (Proposed)', 'affiliation' => 'Language & Linguistics · Institution to be confirmed', 'photo' => 'images/portraits/member-3.svg', 'read_more' => 'Oversees the peer-review rubric, track chairs, and publication quality standards.'],
-                ['role' => 'Organising Committee Chair', 'name' => 'Ni Luh Putu Ayu Lestari, M.Par. (Proposed)', 'affiliation' => 'Tourism & Hospitality · Host institution to be confirmed', 'photo' => 'images/portraits/member-4.svg', 'read_more' => 'Directs Bali venue logistics, delegate hospitality, registration operations, and cultural excursions.'],
-            ]],
-            ['type' => 'cards', 'heading' => 'Committee structure', 'cols' => 1, 'items' => [
+            ['type' => 'cards', 'heading' => 'Committee & Reviewer Structure', 'intro' => 'Confirmed committee members and scientific reviewers currently published by the ICSoLT Super Admin.', 'cols' => 1, 'items' => [
                 [
                     'title' => 'Steering Committee',
                     'tag' => 'Governance & Vision',
-                    'text' => 'Senior academics who safeguard the conference vision, the quality criteria and the long-term development of the series.',
-                    'members' => [
-                        ['name' => 'Prof. Dr. I Made Santika', 'role' => 'Chair · Strategic Direction', 'affiliation' => 'Social Policy & Heritage', 'photo' => 'images/portraits/member-1.svg'],
-                        ['name' => 'Prof. Eleanor Vance', 'role' => 'Member · International Advisory', 'affiliation' => 'Applied Linguistics', 'photo' => 'images/portraits/member-5.svg'],
-                        ['name' => 'Prof. Dr. Hendra Wijaya', 'role' => 'Member · Institutional Partnerships', 'affiliation' => 'Sustainable Tourism', 'photo' => 'images/portraits/member-6.svg'],
-                    ],
+                    'text' => 'Senior academics and institutional leaders who safeguard the conference vision, academic standards, and strategic partnerships.',
                     'read_more' => [
                         'Approves the annual conference theme, plenary keynote slate, and host/co-host charters.',
                         'Safeguards academic independence, inclusivity, and alignment with the ICSoLT Code of Conduct.',
                     ],
                 ],
                 [
-                    'title' => 'Scientific Committee',
-                    'tag' => 'Peer Review & Tracks',
-                    'text' => 'Reviewers and track chairs for Social Sciences, Language & Linguistics, and Tourism & Hospitality who evaluate abstracts and full papers.',
-                    'members' => [
-                        ['name' => 'Dr. Kenji Takahashi', 'role' => 'Track 1 & 4 Chair', 'affiliation' => 'Digital Society & Humanities', 'photo' => 'images/portraits/member-3.svg'],
-                        ['name' => 'Dr. Nadia Al-Mansoor', 'role' => 'Track 2 Chair', 'affiliation' => 'Sociolinguistics & ELT', 'photo' => 'images/portraits/member-7.svg'],
-                        ['name' => 'Dr. Lukas Weber', 'role' => 'Track 3 Chair', 'affiliation' => 'Destination Stewardship', 'photo' => 'images/portraits/member-8.svg'],
-                    ],
-                    'read_more' => [
-                        'Coordinates double-blind abstract evaluation, Session 1 and Session 2 panel allocation, and Best Paper awards.',
-                        'Advises authors on conference proceedings and partner journal manuscript standards.',
-                    ],
-                ],
-                [
                     'title' => 'Organising Committee',
                     'tag' => 'Operations & Hospitality',
-                    'text' => 'The team responsible for the programme, registration, venue, communications, sponsorship and participant support.',
-                    'members' => [
-                        ['name' => 'Ni Luh Putu Ayu Lestari', 'role' => 'Operations & Venue Lead', 'affiliation' => 'Nusa Dua Coordination', 'photo' => 'images/portraits/member-4.svg'],
-                        ['name' => 'Rizky Pratama, M.Hum.', 'role' => 'Secretariat & Communications', 'affiliation' => 'Delegate Services & WhatsApp Desk', 'photo' => 'images/portraits/member-2.svg'],
-                        ['name' => 'Meilin Tan, M.Sc.', 'role' => 'Finance & Sponsorship Lead', 'affiliation' => 'Registration & Partner Support', 'photo' => 'images/portraits/member-6.svg'],
-                    ],
+                    'text' => 'The operational team managing conference logistics, venue readiness, registration services, communications, and cultural excursions in Bali.',
                     'read_more' => [
                         'Manages registration, invoicing, invitation letters, accommodation guidance, and hybrid technical delivery.',
                         'Coordinates the cultural evening and multi-day additional programme excursions in Bali.',
                     ],
                 ],
+                [
+                    'title' => 'Reviewer',
+                    'tag' => 'Scientific Peer Review & Session Chairs',
+                    'text' => 'Scientific peer reviewers and session chairs across all research tracks who evaluate submitted abstracts and moderate parallel sessions.',
+                    'read_more' => [
+                        'Coordinates double-blind abstract evaluation, Session 1 and Session 2 panel moderation, and Best Paper awards.',
+                        'Advises authors on conference proceedings and partner journal manuscript standards.',
+                    ],
+                ],
             ]],
-            ['type' => 'notice', 'text' => 'Committee members and division rosters shown above are proposed profiles for planning purposes. Final membership will be confirmed prior to the conference.'],
+            ['type' => 'prose', 'heading' => 'How the committee works', 'paragraphs' => [
+                'ICSoLT is guided by an international committee of researchers, educators and practitioners from the three fields the conference brings together: social sciences, language and linguistics, and tourism and hospitality.',
+                'The Steering Committee sets the vision and academic standards, the Organising Committee manages venue operations and participant services, and the Reviewer panel evaluates all submitted abstracts and chairs parallel sessions.',
+            ]],
             ['type' => 'links', 'heading' => 'Get involved', 'items' => [
-                ['label' => 'Become a committee member', 'href' => '#reviewer-form'],
-                ['label' => 'Join the reviewer panel', 'href' => '#reviewer-form'],
+                ['label' => 'Join as Committee (Organising / Steering)', 'href' => '/join/committee'],
+                ['label' => 'Join as Reviewer (Scientific / Session Chair)', 'href' => '/join/reviewer'],
                 ['label' => 'Become a co-host institution', 'href' => '/host-and-co-host'],
             ]],
-            ['type' => 'form', 'enquiry_type' => 'reviewer', 'id' => 'reviewer-form', 'heading' => 'Register as a Reviewer or Committee Contributor', 'intro' => 'Complete this short form to express interest in joining the ICSoLT 2027 reviewer panel or committee divisions.'],
         ],
     ],
 
     'conference/speakers' => [
         'title' => 'Speakers',
         'eyebrow' => 'Conference Info',
-        'lead' => 'Keynote and plenary voices who will frame the conversation across the three research tracks.',
+        'lead' => 'Confirmed presenters and keynote voices shaping the conversation across our research tracks.',
         'blocks' => [
-            ['type' => 'notice', 'text' => 'Invitations are in development. The profiles below describe the intended breadth of the programme; no individual or affiliation is confirmed.'],
-            ['type' => 'people', 'heading' => 'Keynote speakers', 'intro' => 'Swipe or use the controls to explore the proposed plenary keynote speakers across our tracks.', 'slider' => true, 'items' => [
-                ['role' => 'Keynote · Social Sciences', 'name' => 'Professor of Social Inquiry', 'affiliation' => 'Affiliation and country to be confirmed', 'talk' => '“Belonging, mobility and the changing social contract”', 'photo' => 'images/portraits/member-1.svg', 'read_more' => 'Examining how urban and rural communities navigate social transformation, governance, and inclusive civic participation.'],
-                ['role' => 'Keynote · Language & Linguistics', 'name' => 'Professor of Applied Linguistics', 'affiliation' => 'Affiliation and country to be confirmed', 'talk' => '“Language, memory and the work of cultural transmission”', 'photo' => 'images/portraits/member-2.svg', 'read_more' => 'Focusing on multilingual pedagogy, linguistic landscapes, and the revitalisation of living heritage languages.'],
-                ['role' => 'Keynote · Tourism & Hospitality', 'name' => 'Professor of Tourism Studies', 'affiliation' => 'Affiliation and country to be confirmed', 'talk' => '“From visitor economy to shared stewardship”', 'photo' => 'images/portraits/member-3.svg', 'read_more' => 'Addressing regenerative tourism models, host-community equity, and climate-resilient destination planning.'],
-                ['role' => 'Keynote · Interdisciplinary & AI', 'name' => 'Professor of Digital Humanities', 'affiliation' => 'Affiliation and country to be confirmed', 'talk' => '“Human-centred AI across culture, language and place”', 'photo' => 'images/portraits/member-5.svg', 'read_more' => 'Exploring ethical AI adoption in humanities research, creative economies, and cross-cultural education.'],
-            ]],
-            ['type' => 'people', 'heading' => 'Invited and featured speakers', 'intro' => 'Panel contributors and featured speakers will be announced as they are confirmed.', 'slider' => true, 'items' => [
-                ['role' => 'Featured speaker', 'name' => 'Invited Scholar · Cultural Heritage', 'affiliation' => 'Institution and country to be confirmed', 'photo' => 'images/portraits/member-4.svg'],
-                ['role' => 'Featured speaker', 'name' => 'Invited Scholar · ELT & Discourse', 'affiliation' => 'Institution and country to be confirmed', 'photo' => 'images/portraits/member-6.svg'],
-                ['role' => 'Industry and community voice', 'name' => 'Community Tourism Practitioner', 'affiliation' => 'Organisation to be confirmed', 'photo' => 'images/portraits/member-7.svg'],
-                ['role' => 'Special session speaker', 'name' => 'Journal Editor · Publication Clinic', 'affiliation' => 'Editorial Board to be confirmed', 'photo' => 'images/portraits/member-8.svg'],
-            ]],
             ['type' => 'form', 'enquiry_type' => 'speaker', 'id' => 'speaker-form', 'heading' => 'Speaker Registration & Talk Proposal', 'intro' => 'Interested in joining ICSoLT 2027 as an invited speaker, panel contributor, or workshop facilitator? Submit your speaker details below.'],
             ['type' => 'links', 'items' => [
                 ['label' => 'View the tentative programme', 'href' => '/conference/tentative-program'],
