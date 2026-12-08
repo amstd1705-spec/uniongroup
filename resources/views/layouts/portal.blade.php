@@ -313,5 +313,78 @@
     })();
 </script>
 @stack('portal_scripts')
+<div id="google_translate_element" style="display:none;" aria-hidden="true"></div>
+<style>
+    .goog-te-banner-frame.skiptranslate,
+    .goog-te-gadget-icon,
+    #goog-gt-tt,
+    .goog-te-balloon-frame,
+    iframe.skiptranslate { display: none !important; }
+    body { top: 0 !important; position: static !important; }
+</style>
+@php
+    $portalGtMap = [
+        'en' => 'en',
+        'zh' => 'zh-CN',
+        'ja' => 'ja',
+        'ko' => 'ko',
+        'ar' => 'ar',
+        'fr' => 'fr',
+        'es' => 'es',
+        'de' => 'de',
+    ];
+    $portalGtTarget = $portalGtMap[$curLocale] ?? null;
+@endphp
+<script>
+    (function () {
+        const target = @json($portalGtTarget);
+        const clearGoogTrans = () => {
+            document.cookie = 'googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;';
+            if (location.hostname) {
+                document.cookie = 'googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/; domain=' + location.hostname + ';';
+            }
+        };
+        if (!target) {
+            clearGoogTrans();
+            return;
+        }
+        const val = '/id/' + target;
+        document.cookie = 'googtrans=' + val + '; path=/;';
+        if (location.hostname) {
+            document.cookie = 'googtrans=' + val + '; path=/; domain=' + location.hostname + ';';
+        }
+        window.icsoltPortalTranslateInit = function () {
+            if (!window.google || !window.google.translate) return;
+            new window.google.translate.TranslateElement({
+                pageLanguage: 'id',
+                includedLanguages: 'en,zh-CN,ja,ko,ar,fr,es,de',
+                autoDisplay: false
+            }, 'google_translate_element');
+        };
+        const s = document.createElement('script');
+        s.src = 'https://translate.google.com/translate_a/element.js?cb=icsoltPortalTranslateInit';
+        s.async = true;
+        s.onerror = function () {};
+        document.head.appendChild(s);
+    })();
+
+    (function () {
+        document.addEventListener('click', (e) => {
+            document.querySelectorAll('details.adm-action-pop[open]').forEach((pop) => {
+                const form = pop.querySelector('.adm-pop-form');
+                if (form && !form.contains(e.target) && !pop.querySelector('summary')?.contains(e.target)) {
+                    pop.open = false;
+                }
+            });
+        });
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                document.querySelectorAll('details.adm-action-pop[open]').forEach((pop) => {
+                    pop.open = false;
+                });
+            }
+        });
+    })();
+</script>
 </body>
 </html>

@@ -64,62 +64,20 @@ return [
     ],
 
     'journal' => [
-        'title' => 'Journal',
-        'eyebrow' => 'Publication',
-        'lead' => 'Pathways for selected ICSoLT authors to submit extended manuscripts to participating peer-reviewed academic journals.',
-        'cta' => ['label' => 'Submit an abstract', 'href' => '/abstract-submission'],
+        'title' => 'Journals',
+        'eyebrow' => 'Publication Portal',
+        'lead' => 'Explore participating peer-reviewed journals across Social Sciences, Languages, Tourism, and Interdisciplinary tracks. Click Visit Site to open each journal directly.',
         'blocks' => [
-            ['type' => 'prose', 'heading' => 'Journal publication pathway', 'paragraphs' => [
-                'Authors whose abstracts are accepted and presented at ICSoLT may be invited to develop an extended full manuscript for submission to participating national and international academic journals aligned with Social Sciences, Language & Linguistics, Tourism & Hospitality, and Interdisciplinary Studies.',
-                'Each partner journal applies its own independent double-blind peer-review standards, formatting guidelines, and publication schedule. Acceptance to present at the conference does not automatically guarantee journal publication.',
-            ]],
-            ['type' => 'cards', 'heading' => 'Journal focus areas', 'cols' => 2, 'items' => [
-                ['title' => 'Social Sciences & Cultural Policy Journals', 'tag' => 'Track 1', 'text' => 'Covering heritage governance, community resilience, public policy, digital society, and social inclusion.'],
-                ['title' => 'Applied Linguistics & Communication Journals', 'tag' => 'Track 2', 'text' => 'Covering ELT, sociolinguistics, tourism discourse, intercultural mediation, and heritage language documentation.'],
-                ['title' => 'Tourism & Hospitality Management Journals', 'tag' => 'Track 3', 'text' => 'Covering regenerative tourism, destination stewardship, service cultures, and sustainable local livelihoods.'],
-                ['title' => 'Interdisciplinary Humanities & Digital Innovation', 'tag' => 'Track 4', 'text' => 'Covering AI in humanities, creative economy, UMKM development, and cross-disciplinary sustainability studies.'],
-            ]],
-            ['type' => 'checklist', 'heading' => 'Editorial & ethical standards', 'items' => [
-                'Extended manuscripts must represent original, unpublished work with substantial expansion beyond the conference abstract.',
-                'All submissions undergo similarity screening and independent double-blind peer review by the target journal.',
-                'Any applicable journal article processing charge is communicated transparently prior to submission.',
-                'Authors retain clear guidance during the ICSoLT Publication Clinic on journal selection and reviewer response letters.',
-            ]],
-            ['type' => 'links', 'heading' => 'Related publication pages', 'items' => [
-                ['label' => 'ICSoLT Proceedings', 'href' => '/proceedings'],
-                ['label' => 'Publication Support', 'href' => '/join/presenter/publication-support'],
-                ['label' => 'Call for Papers', 'href' => '/join/presenter/call-for-papers'],
-            ]],
+            ['type' => 'journal_directory'],
         ],
     ],
 
     'proceedings' => [
-        'title' => 'Proceedings',
-        'eyebrow' => 'Publication',
-        'lead' => 'Peer-reviewed ICSoLT conference proceedings and digital Book of Abstracts documenting presented research across all four tracks.',
-        'cta' => ['label' => 'Submit an abstract', 'href' => '/abstract-submission'],
+        'title' => 'Proceeding',
+        'eyebrow' => 'Conference Proceedings',
+        'lead' => 'Browse published peer-reviewed ICSoLT conference proceedings volumes, ISBN records, publisher details, and indexing links.',
         'blocks' => [
-            ['type' => 'prose', 'heading' => 'ICSoLT Conference Proceedings', 'paragraphs' => [
-                'All accepted and presented abstracts are compiled into the official ICSoLT Book of Abstracts. Presenters may also submit camera-ready full papers for consideration in the peer-reviewed ICSoLT Conference Proceedings.',
-                'Submissions are evaluated for originality, methodological clarity, alignment with one of the four ICSoLT tracks, and adherence to academic formatting standards.',
-            ]],
-            ['type' => 'steps', 'heading' => 'Proceedings submission workflow', 'items' => [
-                ['title' => 'Abstract acceptance', 'text' => 'Submit your abstract via the ICSoLT portal and receive formal acceptance following peer review.'],
-                ['title' => 'Full paper preparation', 'text' => 'Prepare your camera-ready manuscript in academic English following the ICSoLT proceedings template and citation style.'],
-                ['title' => 'Editorial & similarity check', 'text' => 'Full papers undergo plagiarism screening and scientific review before final inclusion.'],
-                ['title' => 'Presentation & publication', 'text' => 'At least one author registers and presents the paper at ICSoLT for inclusion in the published proceedings.'],
-            ]],
-            ['type' => 'facts', 'heading' => 'Key proceedings milestones', 'items' => [
-                ['Abstract submission deadline', '30 April 2027'],
-                ['Notification of acceptance', '21 May 2027'],
-                ['Camera-ready paper deadline', '10 July 2027'],
-                ['Conference presentation dates', '19–21 August 2027'],
-            ]],
-            ['type' => 'links', 'heading' => 'Explore more', 'items' => [
-                ['label' => 'Academic Journal Pathways', 'href' => '/journal'],
-                ['label' => 'Presentation Guidelines', 'href' => '/join/presenter/presentation-guidelines'],
-                ['label' => 'Call for Papers', 'href' => '/join/presenter/call-for-papers'],
-            ]],
+            ['type' => 'proceeding_directory'],
         ],
     ],
 

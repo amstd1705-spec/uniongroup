@@ -68,6 +68,26 @@ class PesertaDashboardController extends Controller
             ->orderBy('id')
             ->get();
 
+        if ($itineraries->isEmpty()) {
+            $defaults = [
+                ['day_label' => 'Day 1 · 19 Aug', 'title' => 'Opening Plenary & Keynote Speech', 'location' => 'Main Plenary Hall, Nusa Dua', 'schedule_time' => '09:00 – 11:30 WITA', 'category' => ParticipantItinerary::CATEGORY_CONFERENCE],
+                ['day_label' => 'Day 1 · 19 Aug', 'title' => 'Welcome Networking Reception', 'location' => 'Garden Pavilion, Nusa Dua', 'schedule_time' => '18:00 – 20:00 WITA', 'category' => ParticipantItinerary::CATEGORY_CONFERENCE],
+                ['day_label' => 'Day 2 · 20 Aug', 'title' => 'Parallel Track Sessions & Discussion', 'location' => 'Conference Rooms 1–4', 'schedule_time' => '09:00 – 16:30 WITA', 'category' => ParticipantItinerary::CATEGORY_CONFERENCE],
+                ['day_label' => 'Day 3 · 21 Aug', 'title' => 'Ubud Cultural & Subak Heritage Tour', 'location' => 'Ubud & Tegallalang, Bali', 'schedule_time' => '08:30 – 15:30 WITA', 'category' => ParticipantItinerary::CATEGORY_ADDITIONAL],
+                ['day_label' => 'Day 3 · 21 Aug', 'title' => 'Uluwatu Temple & Kecak Sunset', 'location' => 'Uluwatu Cliff, Bali', 'schedule_time' => '16:00 – 19:30 WITA', 'category' => ParticipantItinerary::CATEGORY_ADDITIONAL],
+            ];
+            foreach ($defaults as $item) {
+                ParticipantItinerary::create(array_merge($item, [
+                    'user_id' => $user->id,
+                    'is_selected' => false,
+                ]));
+            }
+            $itineraries = ParticipantItinerary::query()
+                ->where('user_id', $user->id)
+                ->orderBy('id')
+                ->get();
+        }
+
         $mySchedules = $submissions
             ->map(fn (AbstractSubmission $s) => $s->presentationSchedule)
             ->filter()
@@ -201,7 +221,7 @@ class PesertaDashboardController extends Controller
             'presentation_format' => ['required', 'in:in_person_oral,in_person_poster,virtual_live'],
             'phone_whatsapp' => ['required', 'string', 'max:40'],
             'affiliation' => ['required', 'string', 'max:180'],
-            'co_authors' => ['nullable', 'string', 'max:255'],
+            'co_authors' => ['nullable', 'string', 'max:1000'],
             'keywords' => ['nullable', 'string', 'max:255'],
             'abstract_text' => ['required', 'string', 'min:80', 'max:3500'],
         ], [
@@ -215,7 +235,7 @@ class PesertaDashboardController extends Controller
             'author_email' => $user->email,
             'phone_whatsapp' => $validated['phone_whatsapp'],
             'affiliation' => $validated['affiliation'],
-            'co_authors' => $validated['co_authors'] ?? null,
+            'co_authors' => AbstractSubmission::normalizeCoAuthors($validated['co_authors'] ?? null),
             'track' => $validated['track'],
             'title' => $validated['title'],
             'abstract_text' => $validated['abstract_text'],
@@ -290,6 +310,31 @@ class PesertaDashboardController extends Controller
             ->with('portal_success', "Konfirmasi & bukti transfer dengan kode unik {$invoice->formattedUniqueCode()} telah diteruskan ke Tim Keuangan.");
     }
 
+    public function storeItinerary(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'category' => ['required', 'in:' . ParticipantItinerary::CATEGORY_CONFERENCE . ',' . ParticipantItinerary::CATEGORY_ADDITIONAL],
+            'title' => ['required', 'string', 'max:200'],
+            'day_label' => ['required', 'string', 'max:80'],
+            'schedule_time' => ['required', 'string', 'max:80'],
+            'location' => ['required', 'string', 'max:160'],
+        ]);
+
+        ParticipantItinerary::create([
+            'user_id' => $request->user()->id,
+            'category' => $validated['category'],
+            'title' => $validated['title'],
+            'day_label' => $validated['day_label'],
+            'schedule_time' => $validated['schedule_time'],
+            'location' => $validated['location'],
+            'is_selected' => true,
+        ]);
+
+        return redirect()
+            ->route('portal.peserta', ['tab' => 'agenda'])
+            ->with('portal_success', 'Agenda baru berhasil ditambahkan ke rencana Anda.');
+    }
+
     public function toggleItinerary(Request $request, ParticipantItinerary $itinerary): RedirectResponse|JsonResponse
     {
         abort_unless((int) $itinerary->user_id === (int) $request->user()->id, 403);
@@ -308,6 +353,17 @@ class PesertaDashboardController extends Controller
         return redirect()
             ->route('portal.peserta', ['tab' => 'agenda'])
             ->with('portal_success', $itinerary->is_selected ? 'Agenda ditambahkan ke rencana kunjungan Anda.' : 'Agenda dihapus dari rencana kunjungan Anda.');
+    }
+
+    public function destroyItinerary(Request $request, ParticipantItinerary $itinerary): RedirectResponse
+    {
+        abort_unless((int) $itinerary->user_id === (int) $request->user()->id, 403);
+        $title = $itinerary->title;
+        $itinerary->delete();
+
+        return redirect()
+            ->route('portal.peserta', ['tab' => 'agenda'])
+            ->with('portal_success', "Agenda \"{$title}\" dihapus.");
     }
 
     public function updateProfile(Request $request): RedirectResponse

@@ -2,16 +2,20 @@
 
 @php
     $titles = [
-        'ringkasan' => ['Ruang Super Admin', 'Kendali penuh alur abstrak, jadwal ruangan paralel, keuangan, pengguna, dan konten website.'],
-        'abstrak' => ['Abstrak & Persetujuan Peserta', 'Tugaskan reviewer, setujui keputusan final (OK) peserta presenter, atur Show/Hide speaker, dan ekspor Buku Abstrak.'],
-        'jadwal' => ['Ruangan & Jadwal Presentasi', 'Kelola ruangan paralel, Session Chair, auto-slot 10 menit, dan ekspor Buku Program.'],
-        'reviewer' => ['Approve Reviewer & Session Chair', 'Terima pendaftar Join as Reviewer (otomatis dibuatkan akun login Reviewer), edit profil, dan atur Show / Hide.'],
-        'komite' => ['Komite Konferensi (Data Saja)', 'Terima pendaftar Join as Committee (Organising Committee & Steering Contributor tanpa akun login), edit profil, dan atur Show / Hide.'],
-        'pesan' => ['Pesan & Permintaan Publik', 'Seluruh pesan Kontak, Usulan Pembicara, Co-Host, Sponsor, Partner, Rencana Wisata, dan Newsletter dari website.'],
-        'keuangan' => ['Tagihan & Verifikasi Keuangan', 'Pantau pembayaran peserta, kode unik 3 digit, dan ekspor laporan Excel.'],
-        'pengguna' => ['Pengguna & Peran', 'Kelola akun Super Admin, Keuangan, Reviewer, dan Peserta.'],
-        'pengaturan' => ['Informasi Website', 'Ubah tanggal acara, countdown, lokasi, kontak, tarif, dan rekening secara langsung.'],
-        'halaman' => ['Halaman Website (CMS)', 'Edit judul, deskripsi, pembicara, komite, berita, dan blok konten seluruh 37 halaman frontend.'],
+        'ringkasan' => ['Ruang Super Admin', 'Ringkasan abstrak, jadwal, keuangan & website.'],
+        'abstrak' => ['Abstrak & Peserta', 'Tugaskan reviewer, ACC naskah & atur Show/Hide.'],
+        'jadwal' => ['Ruangan & Jadwal', 'Kelola ruangan paralel & slot presentasi.'],
+        'reviewer' => ['Approve Reviewer', 'Setujui pendaftar Reviewer & atur Show/Hide.'],
+        'komite' => ['Komite Konferensi', 'Kelola anggota komite (data saja) & Show/Hide.'],
+        'partner' => ['Host & Partner', 'Kelola Host, Co-Host & Academic Partner.'],
+        'publikasi' => ['Journals & Proceeding', 'Kelola katalog & persetujuan Journals dan Proceeding.'],
+        'news' => ['News & Gallery', 'Kelola foto galeri, caption & berita /news.'],
+        'pesan' => ['Pesan & Permintaan', 'Pesan kontak, sponsor, partner & rencana wisata.'],
+        'keuangan' => ['Keuangan', 'Verifikasi pembayaran peserta & ekspor Excel.'],
+        'pengguna' => ['Pengguna & Peran', 'Kelola akun Admin, Keuangan, Reviewer & Peserta.'],
+        'pengaturan' => ['Informasi Website', 'Tanggal, venue, kontak, tarif & rekening.'],
+        'navbar' => ['Menu Navbar', 'Atur teks, tautan, urutan & status aktif navbar.'],
+        'halaman' => ['Halaman Website', 'Edit judul, deskripsi & konten halaman publik.'],
     ];
     [$activeTitle, $activeSub] = $titles[$tab] ?? $titles['ringkasan'];
 
@@ -36,43 +40,71 @@
 @endsection
 
 @section('topbar_actions')
-    @if ($tab === 'abstrak')
-        <a href="{{ route('admin.exports.abstracts.pdf', ['scope' => 'accepted']) }}" target="_blank" class="ed-btn ed-btn-ghost ed-btn-sm">Buku Abstrak (PDF)</a>
-        <a href="{{ route('admin.exports.abstracts.excel', ['scope' => 'all']) }}" class="ed-btn ed-btn-ghost ed-btn-sm">Excel (.xlsx)</a>
-        <button type="button" class="ed-btn ed-btn-primary ed-btn-sm" data-toggle-box="admin-new-abstract">+ Tambah Abstrak</button>
-    @elseif ($tab === 'jadwal')
-        <a href="{{ route('admin.exports.schedules.pdf') }}" target="_blank" class="ed-btn ed-btn-ghost ed-btn-sm">Buku Program (PDF)</a>
-        <a href="{{ route('admin.exports.schedules.excel') }}" class="ed-btn ed-btn-ghost ed-btn-sm">Excel (.xlsx)</a>
-        <button type="button" class="ed-btn ed-btn-primary ed-btn-sm" data-toggle-box="admin-auto-schedule">Auto-Jadwalkan Slot</button>
-    @elseif ($tab === 'reviewer')
-        <a href="{{ url('/conference/committee') }}" target="_blank" class="ed-btn ed-btn-ghost ed-btn-sm">Lihat Halaman Committee ↗</a>
-        <button type="button" class="ed-btn ed-btn-primary ed-btn-sm" data-toggle-box="admin-new-committee">+ Tambah Reviewer</button>
-    @elseif ($tab === 'komite')
-        <a href="{{ url('/conference/committee') }}" target="_blank" class="ed-btn ed-btn-ghost ed-btn-sm">Lihat Halaman Committee ↗</a>
-        <button type="button" class="ed-btn ed-btn-primary ed-btn-sm" data-toggle-box="admin-new-committee">+ Tambah Komite</button>
-    @elseif ($tab === 'keuangan')
-        <a href="{{ route('portal.admin.invoices.export') }}" class="ed-btn ed-btn-ghost ed-btn-sm">Export Excel (.xlsx)</a>
-        <button type="button" class="ed-btn ed-btn-primary ed-btn-sm" data-toggle-box="admin-new-invoice">+ Tagihan Baru</button>
-    @elseif ($tab === 'pengguna')
-        <button type="button" class="ed-btn ed-btn-primary ed-btn-sm" data-toggle-box="admin-new-user">+ Tambah Akun</button>
-    @elseif ($tab === 'pengaturan')
-        <a href="{{ route('home') }}" target="_blank" class="ed-btn ed-btn-ghost ed-btn-sm">Lihat Website ↗</a>
-        <form method="POST" action="{{ route('portal.admin.settings.reset') }}" onsubmit="return confirm('Reset semua pengaturan website ke bawaan?');">
-            @csrf
-            <button type="submit" class="ed-btn ed-btn-subtle ed-btn-sm">Reset Default</button>
-        </form>
-    @elseif ($tab === 'halaman')
-        <form method="POST" action="{{ route('portal.admin.pages.sync') }}">
-            @csrf
-            <button type="submit" class="ed-btn ed-btn-ghost ed-btn-sm">Sinkronkan Halaman</button>
-        </form>
-    @else
-        <a href="{{ route('admin.exports.abstracts.pdf', ['scope' => 'accepted']) }}" target="_blank" class="ed-btn ed-btn-ghost ed-btn-sm">Buku Abstrak (PDF)</a>
-        <a href="{{ route('admin.exports.schedules.pdf') }}" target="_blank" class="ed-btn ed-btn-primary ed-btn-sm">Buku Program (PDF)</a>
-    @endif
 @endsection
 
 @section('content')
+    <div style="display: flex; justify-content: flex-end; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 14px;">
+        @if ($tab === 'abstrak')
+            <a href="{{ route('admin.exports.abstracts.pdf', ['scope' => 'accepted']) }}" target="_blank" class="ed-btn ed-btn-ghost ed-btn-sm">Buku Abstrak (PDF)</a>
+            <a href="{{ route('admin.exports.abstracts.excel', ['scope' => 'all']) }}" class="ed-btn ed-btn-ghost ed-btn-sm">Excel (.xlsx)</a>
+            <button type="button" class="ed-btn ed-btn-primary ed-btn-sm" data-toggle-box="admin-new-abstract">+ Tambah Abstrak</button>
+        @elseif ($tab === 'jadwal')
+            <a href="{{ route('admin.exports.schedules.pdf') }}" target="_blank" class="ed-btn ed-btn-ghost ed-btn-sm">Buku Program (PDF)</a>
+            <a href="{{ route('admin.exports.schedules.excel') }}" class="ed-btn ed-btn-ghost ed-btn-sm">Excel (.xlsx)</a>
+            <button type="button" class="ed-btn ed-btn-primary ed-btn-sm" data-toggle-box="admin-auto-schedule">Auto-Jadwalkan Slot</button>
+        @elseif ($tab === 'reviewer')
+            <a href="{{ url('/conference/committee') }}" target="_blank" class="ed-btn ed-btn-ghost ed-btn-sm">Lihat Halaman Committee ↗</a>
+            <button type="button" class="ed-btn ed-btn-primary ed-btn-sm" data-toggle-box="admin-new-committee">+ Tambah Reviewer</button>
+        @elseif ($tab === 'komite')
+            <a href="{{ url('/conference/committee') }}" target="_blank" class="ed-btn ed-btn-ghost ed-btn-sm">Lihat Halaman Committee ↗</a>
+            <button type="button" class="ed-btn ed-btn-primary ed-btn-sm" data-toggle-box="admin-new-committee">+ Tambah Komite</button>
+        @elseif ($tab === 'partner')
+            <a href="{{ url('/host-and-co-host') }}" target="_blank" class="ed-btn ed-btn-ghost ed-btn-sm">Lihat Host &amp; Co-Host ↗</a>
+            <button type="button" class="ed-btn ed-btn-primary ed-btn-sm" data-toggle-box="admin-new-partner">+ Tambah Partner</button>
+        @elseif ($tab === 'publikasi')
+            @if (($pubSubTab ?? 'journals') === 'journals')
+                <a href="{{ url('/journal') }}" target="_blank" class="ed-btn ed-btn-ghost ed-btn-sm">Lihat Journals ↗</a>
+                <button type="button" class="ed-btn ed-btn-primary ed-btn-sm" data-toggle-box="admin-new-journal">+ Tambah Journal</button>
+            @else
+                <a href="{{ url('/proceedings') }}" target="_blank" class="ed-btn ed-btn-ghost ed-btn-sm">Lihat Proceeding ↗</a>
+                <button type="button" class="ed-btn ed-btn-primary ed-btn-sm" data-toggle-box="admin-new-proceeding">+ Tambah Proceeding</button>
+            @endif
+        @elseif ($tab === 'news')
+            <a href="{{ url('/news') }}" target="_blank" class="ed-btn ed-btn-ghost ed-btn-sm">Lihat /news ↗</a>
+            @if (($newsSubTab ?? 'gallery') === 'gallery')
+                <button type="button" class="ed-btn ed-btn-primary ed-btn-sm" data-toggle-box="admin-new-gallery">+ Tambah Foto</button>
+            @else
+                <button type="button" class="ed-btn ed-btn-primary ed-btn-sm" data-toggle-box="admin-new-article">+ Tambah Berita</button>
+            @endif
+        @elseif ($tab === 'keuangan')
+            <a href="{{ route('portal.admin.invoices.export') }}" class="ed-btn ed-btn-ghost ed-btn-sm">Export Excel (.xlsx)</a>
+            <button type="button" class="ed-btn ed-btn-primary ed-btn-sm" data-toggle-box="admin-new-invoice">+ Tagihan Baru</button>
+        @elseif ($tab === 'pengguna')
+            <button type="button" class="ed-btn ed-btn-primary ed-btn-sm" data-toggle-box="admin-new-user">+ Tambah Akun</button>
+        @elseif ($tab === 'pengaturan')
+            <a href="{{ route('home') }}" target="_blank" class="ed-btn ed-btn-ghost ed-btn-sm">Lihat Website ↗</a>
+            <form method="POST" action="{{ route('portal.admin.settings.reset') }}" onsubmit="return confirm('Reset semua pengaturan website ke bawaan?');">
+                @csrf
+                <button type="submit" class="ed-btn ed-btn-subtle ed-btn-sm">Reset Default</button>
+            </form>
+        @elseif ($tab === 'navbar')
+            <a href="{{ route('home') }}" target="_blank" class="ed-btn ed-btn-ghost ed-btn-sm">Lihat Navbar di Website ↗</a>
+            @if (! empty($navbarIsCustom))
+                <form method="POST" action="{{ route('portal.admin.navbar.reset') }}" onsubmit="return confirm('Reset semua menu navbar ke bawaan?');">
+                    @csrf
+                    <button type="submit" class="ed-btn ed-btn-subtle ed-btn-sm">Reset Bawaan</button>
+                </form>
+            @endif
+        @elseif ($tab === 'halaman')
+            <form method="POST" action="{{ route('portal.admin.pages.sync') }}">
+                @csrf
+                <button type="submit" class="ed-btn ed-btn-ghost ed-btn-sm">Sinkronkan Halaman</button>
+            </form>
+        @elseif ($tab === 'ringkasan')
+            <a href="{{ route('admin.exports.abstracts.pdf', ['scope' => 'accepted']) }}" target="_blank" class="ed-btn ed-btn-ghost ed-btn-sm">Buku Abstrak (PDF)</a>
+            <a href="{{ route('admin.exports.schedules.pdf') }}" target="_blank" class="ed-btn ed-btn-primary ed-btn-sm">Buku Program (PDF)</a>
+        @endif
+    </div>
     @if ($tab === 'ringkasan')
         <div class="adm-kpi-grid">
             <article class="adm-kpi">
@@ -173,6 +205,15 @@
     @elseif ($tab === 'reviewer' || $tab === 'komite')
         @include('portal.admin.partials.tab-komite')
 
+    @elseif ($tab === 'partner')
+        @include('portal.admin.partials.tab-partner')
+
+    @elseif ($tab === 'publikasi')
+        @include('portal.admin.partials.tab-publikasi')
+
+    @elseif ($tab === 'news')
+        @include('portal.admin.partials.tab-news')
+
     @elseif ($tab === 'pesan')
         @include('portal.admin.partials.tab-pesan')
 
@@ -256,8 +297,11 @@
     @elseif ($tab === 'pengaturan')
         @include('portal.admin.partials.tab-pengaturan')
 
+    @elseif ($tab === 'navbar')
+        @include('portal.admin.partials.tab-navbar')
+
     @elseif ($tab === 'halaman')
-        <div class="rv-toolbar">
+        <div class="rv-toolbar" style="justify-content: space-between; flex-wrap: wrap; gap: 10px;">
             <div class="rv-controls">
                 <form method="GET" action="{{ route('portal.admin') }}" style="display: flex; gap: 8px; flex-wrap: wrap;">
                     <input type="hidden" name="tab" value="halaman">
@@ -271,6 +315,7 @@
                     <button type="submit" class="ed-btn ed-btn-ghost ed-btn-sm">Cari</button>
                 </form>
             </div>
+            <a href="{{ route('portal.admin', ['tab' => 'pengaturan']) }}" class="ed-btn ed-btn-ghost ed-btn-sm">Edit Teks Halaman Beranda (Home) &rarr;</a>
         </div>
 
         <section class="ed-panel">

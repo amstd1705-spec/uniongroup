@@ -10,6 +10,8 @@ class AvatarUpload
     public const DIR = 'uploads/avatars';
     public const PROOF_DIR = 'uploads/proofs';
     public const PARTNER_DIR = 'uploads/partners';
+    public const CMS_DIR = 'uploads/cms';
+    public const COVER_DIR = 'uploads/covers';
 
     public static function store(UploadedFile $file, string $prefix = 'user'): string
     {
@@ -26,6 +28,16 @@ class AvatarUpload
         return self::saveToDir($file, self::PARTNER_DIR, $prefix, ['jpg', 'jpeg', 'png', 'webp', 'svg'], 'png');
     }
 
+    public static function storeCmsMedia(UploadedFile $file, string $prefix = 'cms'): string
+    {
+        return self::saveToDir($file, self::CMS_DIR, $prefix, ['jpg', 'jpeg', 'png', 'webp', 'svg'], 'png');
+    }
+
+    public static function storePublicationCover(UploadedFile $file, string $prefix = 'cover'): string
+    {
+        return self::saveToDir($file, self::COVER_DIR, $prefix, ['jpg', 'jpeg', 'png', 'webp', 'svg'], 'jpg');
+    }
+
     public static function delete(?string $relativePath): void
     {
         if (! $relativePath) {
@@ -35,6 +47,8 @@ class AvatarUpload
             ! str_starts_with($relativePath, self::DIR . '/')
             && ! str_starts_with($relativePath, self::PROOF_DIR . '/')
             && ! str_starts_with($relativePath, self::PARTNER_DIR . '/')
+            && ! str_starts_with($relativePath, self::CMS_DIR . '/')
+            && ! str_starts_with($relativePath, self::COVER_DIR . '/')
         ) {
             return;
         }

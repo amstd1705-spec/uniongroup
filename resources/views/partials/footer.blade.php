@@ -20,8 +20,8 @@
             <a href="{{ Site::href('conference/venue') }}">{{ __('Venue') }}</a>
             <a href="{{ Site::href('conference/tentative-program') }}">{{ __('Tentative Program') }}</a>
             <a href="{{ Site::href('news') }}">{{ __('News & Gallery') }}</a>
-            <a href="{{ Site::href('journal') }}">{{ __('Journal') }}</a>
-            <a href="{{ Site::href('proceedings') }}">{{ __('Proceedings') }}</a>
+            <a href="{{ Site::href('journal') }}">{{ __('Journals') }}</a>
+            <a href="{{ Site::href('proceedings') }}">{{ __('Proceeding') }}</a>
         </div>
         <div class="footer-column">
             <h2>{{ __('Join Conference') }}</h2>

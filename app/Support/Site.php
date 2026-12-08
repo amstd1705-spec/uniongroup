@@ -4,6 +4,9 @@ namespace App\Support;
 
 use App\Models\AbstractSubmission;
 use App\Models\CommitteeMember;
+use App\Models\ConferenceJournal;
+use App\Models\ConferencePartner;
+use App\Models\ConferenceProceeding;
 use App\Models\PresentationSchedule;
 use App\Models\SitePage;
 use App\Models\SiteSetting;
@@ -30,30 +33,132 @@ class Site
     private const NON_TRANSLATABLE_KEYS = [
         'path',
         'href',
+        'cta_href',
+        'primary_href',
+        'secondary_href',
+        'layout',
         'type',
         'tone',
         'enquiry_type',
+        'default_partner_role',
         'cols',
         'highlight',
         'photo',
         'logo',
         'image',
+        'cover',
+        'url_journal',
+        'url_current',
+        'url_indexing',
+        'url_proceedings',
+        'e_issn',
+        'p_issn',
+        'e_isbn',
+        'p_isbn',
+        'category',
         'profile_link',
         'slider',
         'id',
         'external',
+        'enabled',
     ];
+
+    /**
+     * Full raw navigation tree (including disabled items) for the Admin Navbar editor.
+     *
+     * @return array<int, array<string, mixed>>
+     */
+    public static function rawMenuTree(): array
+    {
+        try {
+            $json = trim((string) SiteSetting::getValue('navbar_menu_json', ''));
+            if ($json !== '') {
+                $decoded = json_decode($json, true);
+                if (is_array($decoded) && $decoded !== []) {
+                    return self::normalizeMenuNodes($decoded);
+                }
+            }
+        } catch (Throwable) {
+            // Fall back to static menu file before DB is ready
+        }
+
+        self::$rawMenu ??= require resource_path('content/menu.php');
+
+        return self::normalizeMenuNodes(self::$rawMenu);
+    }
 
     public static function menu(): array
     {
         $locale = app()->getLocale();
 
         if (! isset(self::$localizedMenu[$locale])) {
-            self::$rawMenu ??= require resource_path('content/menu.php');
-            self::$localizedMenu[$locale] = self::translateNode(self::$rawMenu);
+            $enabledOnly = self::filterEnabledMenuNodes(self::rawMenuTree());
+            self::$localizedMenu[$locale] = self::translateNode($enabledOnly);
         }
 
         return self::$localizedMenu[$locale];
+    }
+
+    /**
+     * Ensure every node has clean label, optional path, enabled flag, and children array.
+     *
+     * @param  array<int, mixed>  $nodes
+     * @return array<int, array<string, mixed>>
+     */
+    public static function normalizeMenuNodes(array $nodes): array
+    {
+        $out = [];
+        foreach ($nodes as $node) {
+            if (! is_array($node)) {
+                continue;
+            }
+            $label = trim((string) ($node['label'] ?? ''));
+            if ($label === '') {
+                continue;
+            }
+            $item = [
+                'label' => $label,
+                'enabled' => array_key_exists('enabled', $node) ? (bool) $node['enabled'] : true,
+            ];
+            $path = isset($node['path']) ? trim((string) $node['path']) : '';
+            if ($path !== '') {
+                $item['path'] = $path;
+            }
+            if (! empty($node['children']) && is_array($node['children'])) {
+                $children = self::normalizeMenuNodes($node['children']);
+                if ($children !== []) {
+                    $item['children'] = $children;
+                }
+            }
+            $out[] = $item;
+        }
+
+        return $out;
+    }
+
+    /**
+     * Strip disabled menu items before rendering the public navigation bar.
+     *
+     * @param  array<int, array<string, mixed>>  $nodes
+     * @return array<int, array<string, mixed>>
+     */
+    private static function filterEnabledMenuNodes(array $nodes): array
+    {
+        $out = [];
+        foreach ($nodes as $node) {
+            if (array_key_exists('enabled', $node) && ! $node['enabled']) {
+                continue;
+            }
+            if (! empty($node['children']) && is_array($node['children'])) {
+                $node['children'] = self::filterEnabledMenuNodes($node['children']);
+                if ($node['children'] === [] && empty($node['path'])) {
+                    continue;
+                }
+            }
+            $out[] = $node;
+        }
+
+        return $out;
     }
 
     /** @return array<string, array> raw default content pages loaded from resources/content/pages-*.php */
@@ -150,7 +255,9 @@ class Site
                             $pages['conference/committee']['blocks'][$bIdx]['items'][$cIdx]['members'] = $matched->map(fn (CommitteeMember $m): array => array_filter([
                                 'name' => $m->displayName(),
                                 'role' => $m->role_title ?: $m->division,
+                                'division' => $m->division,
                                 'affiliation' => $m->affiliation,
+                                'email' => $m->email ?: null,
                                 'track' => $m->isReviewerRole() ? ($m->track ?: null) : null,
                                 'profile_link' => $m->profile_link ?: null,
                                 'bio' => $m->bio ?: null,
@@ -234,6 +341,89 @@ class Site
                             'rows' => $rows,
                         ]]);
                     }
+                }
+            }
+            // 3. Live Show-enabled Host, Co-Host & Academic Partners from conference_partners table
+            if (Schema::hasTable('conference_partners')) {
+                $visiblePartners = ConferencePartner::query()
+                    ->where('is_visible', true)
+                    ->orderBy('sort_order')
+                    ->orderBy('id')
+                    ->get();
+
+                $hosts = $visiblePartners->where('category', ConferencePartner::CATEGORY_HOST)->map(fn (ConferencePartner $p) => $p->toPublicCardArray())->values()->all();
+                $coHosts = $visiblePartners->where('category', ConferencePartner::CATEGORY_CO_HOST)->map(fn (ConferencePartner $p) => $p->toPublicCardArray())->values()->all();
+                $academics = $visiblePartners->where('category', ConferencePartner::CATEGORY_ACADEMIC)->map(fn (ConferencePartner $p) => $p->toPublicCardArray())->values()->all();
+
+                $allGroups = array_values(array_filter([
+                    $hosts !== [] ? ['title' => 'Host', 'layout' => 'featured', 'items' => $hosts] : null,
+                    $coHosts !== [] ? ['title' => 'Co-Host', 'layout' => 'featured', 'items' => $coHosts] : null,
+                    $academics !== [] ? ['title' => 'Academic Partners', 'layout' => 'grid', 'items' => $academics] : null,
+                ]));
+
+                $targetGroupMap = [
+                    'host-and-co-host' => $allGroups,
+                    'join/partner' => $allGroups,
+                    'join/partner/host' => $hosts !== [] ? [['title' => 'Host', 'layout' => 'featured', 'items' => $hosts]] : [],
+                    'join/partner/co-host' => $coHosts !== [] ? [['title' => 'Co-Host', 'layout' => 'featured', 'items' => $coHosts]] : [],
+                    'join/partner/academic-partner' => $academics !== [] ? [['title' => 'Academic Partners', 'layout' => 'grid', 'items' => $academics]] : [],
+                ];
+
+                foreach ($targetGroupMap as $pPath => $liveGroups) {
+                    if (! isset($pages[$pPath]['blocks'])) {
+                        continue;
+                    }
+                    foreach ($pages[$pPath]['blocks'] as $bIdx => $block) {
+                        if (($block['type'] ?? null) === 'partners') {
+                            $pages[$pPath]['blocks'][$bIdx]['groups'] = $liveGroups;
+                        }
+                    }
+                }
+            }
+
+            // 4. Live Journals Directory (/journal) from conference_journals table
+            if (isset($pages['journal']) && Schema::hasTable('conference_journals')) {
+                $liveJournals = ConferenceJournal::query()
+                    ->where('is_visible', true)
+                    ->orderBy('sort_order')
+                    ->orderBy('id')
+                    ->get()
+                    ->map(fn (ConferenceJournal $j) => $j->toPublicArray())
+                    ->values()
+                    ->all();
+
+                $injected = false;
+                foreach ($pages['journal']['blocks'] as $bIdx => $block) {
+                    if (($block['type'] ?? null) === 'journal_directory') {
+                        $pages['journal']['blocks'][$bIdx]['items'] = $liveJournals;
+                        $injected = true;
+                    }
+                }
+                if (! $injected) {
+                    array_unshift($pages['journal']['blocks'], ['type' => 'journal_directory', 'items' => $liveJournals]);
+                }
+            }
+
+            // 5. Live Proceedings Directory (/proceedings) from conference_proceedings table
+            if (isset($pages['proceedings']) && Schema::hasTable('conference_proceedings')) {
+                $liveProceedings = ConferenceProceeding::query()
+                    ->where('is_visible', true)
+                    ->orderBy('sort_order')
+                    ->orderBy('id')
+                    ->get()
+                    ->map(fn (ConferenceProceeding $pr) => $pr->toPublicArray())
+                    ->values()
+                    ->all();
+
+                $injected = false;
+                foreach ($pages['proceedings']['blocks'] as $bIdx => $block) {
+                    if (($block['type'] ?? null) === 'proceeding_directory') {
+                        $pages['proceedings']['blocks'][$bIdx]['items'] = $liveProceedings;
+                        $injected = true;
+                    }
+                }
+                if (! $injected) {
+                    array_unshift($pages['proceedings']['blocks'], ['type' => 'proceeding_directory', 'items' => $liveProceedings]);
                 }
             }
         } catch (Throwable) {

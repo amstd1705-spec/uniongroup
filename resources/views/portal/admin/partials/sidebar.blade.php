@@ -47,6 +47,26 @@
         <span class="ed-nav-count">{{ $stats['committee_pending'] }}</span>
     @endif
 </a>
+<a class="ed-nav-item {{ $activeTab === 'partner' ? 'is-active' : '' }}" href="{{ route('portal.admin', ['tab' => 'partner']) }}" title="Host & Partner ({{ $stats['partners_total'] ?? 0 }})">
+    <span class="ed-nav-item-main">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>
+        <span class="ed-nav-label">Host &amp; Partner</span>
+    </span>
+    <span class="ed-nav-count">{{ $stats['partners_total'] ?? 0 }}</span>
+</a>
+<a class="ed-nav-item {{ $activeTab === 'publikasi' ? 'is-active' : '' }}" href="{{ route('portal.admin', ['tab' => 'publikasi']) }}" title="Journals & Proceeding">
+    <span class="ed-nav-item-main">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+        <span class="ed-nav-label">Journals &amp; Proceeding</span>
+    </span>
+    <span class="ed-nav-count">{{ ($stats['journals_total'] ?? 0) + ($stats['proceedings_total'] ?? 0) }}</span>
+</a>
+<a class="ed-nav-item {{ $activeTab === 'news' ? 'is-active' : '' }}" href="{{ route('portal.admin', ['tab' => 'news']) }}" title="News & Gallery">
+    <span class="ed-nav-item-main">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>
+        <span class="ed-nav-label">News &amp; Gallery</span>
+    </span>
+</a>
 <a class="ed-nav-item {{ $activeTab === 'pesan' ? 'is-active' : '' }}" href="{{ route('portal.admin', ['tab' => 'pesan']) }}" title="Pesan & Permintaan Publik ({{ $stats['enquiries_new'] ?? 0 }} baru)">
     <span class="ed-nav-item-main">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
@@ -77,6 +97,12 @@
     <span class="ed-nav-item-main">
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>
         <span class="ed-nav-label">Informasi Website</span>
+    </span>
+</a>
+<a class="ed-nav-item {{ $activeTab === 'navbar' ? 'is-active' : '' }}" href="{{ route('portal.admin', ['tab' => 'navbar']) }}" title="Menu Navbar">
+    <span class="ed-nav-item-main">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        <span class="ed-nav-label">Menu Navbar</span>
     </span>
 </a>
 <a class="ed-nav-item {{ $activeTab === 'halaman' ? 'is-active' : '' }}" href="{{ route('portal.admin', ['tab' => 'halaman']) }}" title="Halaman Website (37)">

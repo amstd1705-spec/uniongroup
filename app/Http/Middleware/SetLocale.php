@@ -13,7 +13,7 @@ class SetLocale
     public function handle(Request $request, Closure $next): Response
     {
         $supported = array_keys(config('localization.supported', []));
-        $default = config('localization.default', 'id');
+        $default = config('localization.default', 'en');
         $cookieName = config('localization.cookie', 'icsolt_locale');
 
         $locale = $request->session()->get('locale')

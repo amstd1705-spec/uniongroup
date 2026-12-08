@@ -36,7 +36,6 @@
                     <div class="ed-field"><label>Nama Singkat Konferensi</label><input name="site_short_name" value="{{ $s['site_short_name'] }}" required></div>
                     <div class="ed-field"><label>Tahun Edisi</label><input name="site_edition_year" value="{{ $s['site_edition_year'] }}" required></div>
                     <div class="ed-field ed-field-full"><label>Nama Lengkap Konferensi</label><input name="site_full_name" value="{{ $s['site_full_name'] }}" required></div>
-                    <div class="ed-field ed-field-full"><label>Label Atas Hero (Eyebrow)</label><input name="hero_eyebrow" value="{{ $s['hero_eyebrow'] }}"></div>
                     <div class="ed-field ed-field-full"><label>Subjudul Hero Beranda</label><textarea name="hero_subtitle" rows="2">{{ $s['hero_subtitle'] }}</textarea></div>
                     <div class="ed-field ed-field-full"><label>Tema Konferensi</label><input name="conference_theme" value="{{ $s['conference_theme'] }}"></div>
                     <div class="ed-field ed-field-full"><label>Paragraf Tentang ICSoLT (1)</label><textarea name="about_paragraph_1" rows="3">{{ $s['about_paragraph_1'] }}</textarea></div>

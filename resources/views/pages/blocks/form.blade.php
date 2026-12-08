@@ -54,12 +54,8 @@
                 <label for="committee-role">{{ __('Committee role') }}</label>
                 <select id="committee-role" name="committee_division" required>
                     <option value="">{{ __('Select a role') }}</option>
-                    <option value="Conference Chair" {{ old('committee_division') === 'Conference Chair' ? 'selected' : '' }}>{{ __('Conference Chair') }}</option>
-                    <option value="Co-Chair" {{ old('committee_division') === 'Co-Chair' ? 'selected' : '' }}>{{ __('Co-Chair') }}</option>
-                    <option value="Advisory" {{ old('committee_division') === 'Advisory' ? 'selected' : '' }}>{{ __('Advisory') }}</option>
                     <option value="Steering Committee" {{ old('committee_division') === 'Steering Committee' ? 'selected' : '' }}>{{ __('Steering Committee') }}</option>
                     <option value="Organising Committee" {{ old('committee_division') === 'Organising Committee' ? 'selected' : '' }}>{{ __('Organising Committee') }}</option>
-                    <option value="Scientific Committee" {{ old('committee_division') === 'Scientific Committee' ? 'selected' : '' }}>{{ __('Scientific Committee') }}</option>
                 </select>
             </div>
             <div class="form-field form-field-wide">
@@ -81,7 +77,7 @@
                     <option value="Session Chair" {{ old('committee_division') === 'Session Chair' ? 'selected' : '' }}>{{ __('Session Chair') }}</option>
                 </select>
             </div>
-            <div class="form-field">
+            <div class="form-field form-field-wide">
                 <label for="reviewer-track">{{ __('Primary research track') }}</label>
                 <select id="reviewer-track" name="track" required>
                     <option value="">{{ __('Select a track') }}</option>
@@ -90,10 +86,6 @@
                     <option value="Track 3 · Tourism, Hospitality & Destination Management" {{ old('track') === 'Track 3 · Tourism, Hospitality & Destination Management' ? 'selected' : '' }}>{{ __('Track 3 · Tourism, Hospitality & Destination Management') }}</option>
                     <option value="Track 4 · Interdisciplinary & Emerging Perspectives" {{ old('track') === 'Track 4 · Interdisciplinary & Emerging Perspectives' ? 'selected' : '' }}>{{ __('Track 4 · Interdisciplinary & Emerging Perspectives') }}</option>
                 </select>
-            </div>
-            <div class="form-field">
-                <label for="reviewer-title">{{ __('Academic title') }} <span class="field-hint">{{ __('Optional') }}</span></label>
-                <input id="reviewer-title" name="academic_title" value="{{ old('academic_title') }}" placeholder="Prof. Dr. / Dr." maxlength="80">
             </div>
             <div class="form-field form-field-wide">
                 <label for="reviewer-profile-link">{{ __('Link profile') }} <span class="field-hint">{{ __('ORCID, Google Scholar, or Scopus URL') }}</span></label>

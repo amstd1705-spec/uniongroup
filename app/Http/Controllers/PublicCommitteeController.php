@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\CommitteeMember;
 use App\Support\AvatarUpload;
+use App\Support\ConferenceMailer;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 
@@ -52,7 +53,7 @@ class PublicCommitteeController extends Controller
             default => $division,
         };
 
-        CommitteeMember::create([
+        $member = CommitteeMember::create([
             'academic_title' => trim((string) ($validated['academic_title'] ?? '')) ?: null,
             'name' => $validated['name'],
             'email' => strtolower(trim($validated['email'])),
@@ -67,6 +68,42 @@ class PublicCommitteeController extends Controller
             'status' => CommitteeMember::STATUS_PENDING,
             'is_visible' => false,
         ]);
+
+        $details = array_filter([
+            'Name' => $member->displayName(),
+            'Role' => $member->role_title,
+            'Institution' => $member->affiliation,
+            'Research Track' => $member->track ?: null,
+            'Profile Link' => $member->profile_link ?: null,
+        ]);
+
+        ConferenceMailer::sendSafe(
+            recipientEmail: $member->email,
+            subject: $isReviewer
+                ? 'ICSoLT 2027 · Reviewer Application Received'
+                : 'ICSoLT 2027 · Committee Application Received',
+            kicker: $isReviewer ? 'Reviewer Registration' : 'Committee Registration',
+            heading: $isReviewer ? 'Reviewer Application Recorded' : 'Committee Application Recorded',
+            greeting: 'Dear ' . $member->displayName() . ',',
+            paragraphs: [
+                $isReviewer
+                    ? 'Thank you for applying to serve as a Reviewer / Session Chair for ICSoLT 2027. Your application has been recorded and is now under review by our admin team.'
+                    : 'Thank you for registering to join the ICSoLT 2027 Committee. Your application has been recorded for review and public committee listing.',
+                'You will receive a follow-up email once your application has been reviewed.',
+            ],
+            details: $details,
+            footnote: 'This is an automated confirmation from the ICSoLT 2027 Secretariat.',
+        );
+
+        ConferenceMailer::notifySecretariat(
+            subject: '[ICSoLT] New ' . ($isReviewer ? 'Reviewer' : 'Committee') . ' Registration: ' . $member->displayName(),
+            kicker: 'New Application',
+            heading: 'New ' . ($isReviewer ? 'Reviewer' : 'Committee') . ' Submission',
+            paragraphs: ['A new application has been submitted and is awaiting review in the Admin Portal.'],
+            details: $details + ['Email' => $member->email, 'WhatsApp' => $member->phone],
+            actionLabel: 'Open Admin Portal',
+            actionUrl: url('/portal/admin?tab=' . ($isReviewer ? 'reviewer' : 'komite')),
+        );
 
         return back()->with(
             'public_success',

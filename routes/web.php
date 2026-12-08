@@ -6,6 +6,7 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\LocaleController;
 use App\Http\Controllers\PageController;
 use App\Http\Controllers\PublicCommitteeController;
+use App\Http\Controllers\PublicPublicationController;
 use App\Http\Controllers\PublicSubmissionController;
 use App\Http\Controllers\Portal\AdminDashboardController;
 use App\Http\Controllers\Portal\KeuanganDashboardController;
@@ -53,7 +54,37 @@ Route::middleware(['portal.role:super_admin'])->prefix('portal/admin')->name('po
     Route::delete('/committee/{committeeMember}', [AdminDashboardController::class, 'destroyCommittee'])->name('.committee.destroy');
 
     Route::patch('/enquiries/{enquiry}', [AdminDashboardController::class, 'updateEnquiry'])->name('.enquiries.update');
+    Route::post('/enquiries/{enquiry}/publish-partner', [AdminDashboardController::class, 'publishEnquiryAsPartner'])->name('.enquiries.publish-partner');
+    Route::post('/enquiries/{enquiry}/reject-partner', [AdminDashboardController::class, 'rejectEnquiryAsPartner'])->name('.enquiries.reject-partner');
     Route::delete('/enquiries/{enquiry}', [AdminDashboardController::class, 'destroyEnquiry'])->name('.enquiries.destroy');
+
+    Route::post('/partners', [AdminDashboardController::class, 'storePartner'])->name('.partners.store');
+    Route::patch('/partners/{conferencePartner}', [AdminDashboardController::class, 'updatePartner'])->name('.partners.update');
+    Route::post('/partners/{conferencePartner}/approve', [AdminDashboardController::class, 'approvePartner'])->name('.partners.approve');
+    Route::post('/partners/{conferencePartner}/reject', [AdminDashboardController::class, 'rejectPartner'])->name('.partners.reject');
+    Route::post('/partners/{conferencePartner}/visibility', [AdminDashboardController::class, 'togglePartnerVisibility'])->name('.partners.visibility');
+    Route::delete('/partners/{conferencePartner}', [AdminDashboardController::class, 'destroyPartner'])->name('.partners.destroy');
+
+    Route::post('/journals', [AdminDashboardController::class, 'storeJournal'])->name('.journals.store');
+    Route::patch('/journals/{conferenceJournal}', [AdminDashboardController::class, 'updateJournal'])->name('.journals.update');
+    Route::post('/journals/{conferenceJournal}/approve', [AdminDashboardController::class, 'approveJournal'])->name('.journals.approve');
+    Route::post('/journals/{conferenceJournal}/reject', [AdminDashboardController::class, 'rejectJournal'])->name('.journals.reject');
+    Route::post('/journals/{conferenceJournal}/visibility', [AdminDashboardController::class, 'toggleJournalVisibility'])->name('.journals.visibility');
+    Route::delete('/journals/{conferenceJournal}', [AdminDashboardController::class, 'destroyJournal'])->name('.journals.destroy');
+
+    Route::post('/proceedings', [AdminDashboardController::class, 'storeProceeding'])->name('.proceedings.store');
+    Route::patch('/proceedings/{conferenceProceeding}', [AdminDashboardController::class, 'updateProceeding'])->name('.proceedings.update');
+    Route::post('/proceedings/{conferenceProceeding}/approve', [AdminDashboardController::class, 'approveProceeding'])->name('.proceedings.approve');
+    Route::post('/proceedings/{conferenceProceeding}/reject', [AdminDashboardController::class, 'rejectProceeding'])->name('.proceedings.reject');
+    Route::post('/proceedings/{conferenceProceeding}/visibility', [AdminDashboardController::class, 'toggleProceedingVisibility'])->name('.proceedings.visibility');
+    Route::delete('/proceedings/{conferenceProceeding}', [AdminDashboardController::class, 'destroyProceeding'])->name('.proceedings.destroy');
+
+    Route::post('/news/gallery', [AdminDashboardController::class, 'storeNewsGallery'])->name('.news.gallery.store');
+    Route::patch('/news/gallery/{index}', [AdminDashboardController::class, 'updateNewsGallery'])->name('.news.gallery.update');
+    Route::delete('/news/gallery/{index}', [AdminDashboardController::class, 'destroyNewsGallery'])->name('.news.gallery.destroy');
+    Route::post('/news/articles', [AdminDashboardController::class, 'storeNewsArticle'])->name('.news.articles.store');
+    Route::patch('/news/articles/{index}', [AdminDashboardController::class, 'updateNewsArticle'])->name('.news.articles.update');
+    Route::delete('/news/articles/{index}', [AdminDashboardController::class, 'destroyNewsArticle'])->name('.news.articles.destroy');
 
     Route::post('/rooms', [AdminDashboardController::class, 'storeRoom'])->name('.rooms.store');
     Route::patch('/rooms/{room}', [AdminDashboardController::class, 'updateRoom'])->name('.rooms.update');
@@ -76,7 +107,11 @@ Route::middleware(['portal.role:super_admin'])->prefix('portal/admin')->name('po
     Route::post('/settings', [AdminDashboardController::class, 'saveSettings'])->name('.settings.save');
     Route::post('/settings/reset', [AdminDashboardController::class, 'resetSettings'])->name('.settings.reset');
 
+    Route::post('/navbar', [AdminDashboardController::class, 'saveNavbar'])->name('.navbar.save');
+    Route::post('/navbar/reset', [AdminDashboardController::class, 'resetNavbar'])->name('.navbar.reset');
+
     Route::post('/pages/sync', [AdminDashboardController::class, 'syncPages'])->name('.pages.sync');
+    Route::post('/pages/upload-media', [AdminDashboardController::class, 'uploadPageMedia'])->name('.pages.upload-media');
     Route::get('/pages/{sitePage}/edit', [AdminDashboardController::class, 'editPage'])->name('.pages.edit');
     Route::patch('/pages/{sitePage}', [AdminDashboardController::class, 'updatePage'])->name('.pages.update');
     Route::post('/pages/{sitePage}/reset', [AdminDashboardController::class, 'resetPage'])->name('.pages.reset');
@@ -106,8 +141,12 @@ Route::middleware(['portal.role:peserta'])->prefix('portal/peserta')->group(func
         ->name('portal.peserta.invoices.package');
     Route::post('/invoices/{invoice}/confirm', [PesertaDashboardController::class, 'confirmPayment'])
         ->name('portal.peserta.invoices.confirm');
+    Route::post('/itineraries', [PesertaDashboardController::class, 'storeItinerary'])
+        ->name('portal.peserta.itineraries.store');
     Route::post('/itineraries/{itinerary}/toggle', [PesertaDashboardController::class, 'toggleItinerary'])
         ->name('portal.peserta.itineraries.toggle');
+    Route::delete('/itineraries/{itinerary}', [PesertaDashboardController::class, 'destroyItinerary'])
+        ->name('portal.peserta.itineraries.destroy');
     Route::patch('/profile', [PesertaDashboardController::class, 'updateProfile'])
         ->name('portal.peserta.profile.update');
 });
@@ -119,6 +158,11 @@ Route::view('/registration', 'forms.registration')->name('registration');
 Route::post('/registration', [PublicSubmissionController::class, 'submitRegistration'])->name('registration.store');
 Route::post('/committee/apply', [PublicCommitteeController::class, 'apply'])->name('committee.apply');
 Route::post('/enquiry/submit', [PublicSubmissionController::class, 'submitEnquiry'])->name('enquiry.submit');
+Route::post('/publications/journal/apply', [PublicPublicationController::class, 'applyJournal'])->name('publications.journal.apply');
+Route::post('/publications/proceeding/apply', [PublicPublicationController::class, 'applyProceeding'])->name('publications.proceeding.apply');
+
+Route::redirect('/journals', '/journal', 301);
+Route::redirect('/proceeding', '/proceedings', 301);
 
 // Content pages (Conference Info, Join Conference, Host and Co-Host, News, Additional Program, Contact).
 // Their URLs, titles and text live in resources/content/ and the menu tree in resources/content/menu.php.

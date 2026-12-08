@@ -538,6 +538,32 @@
                         <h2 class="ed-panel-title">Rencana Kunjungan & Sesi Konferensi</h2>
                         <p class="ed-panel-sub">{{ $selectedAgendaCount }} agenda terpilih dalam rencana Anda.</p>
                     </div>
+                    <button type="button" class="ed-btn ed-btn-primary ed-btn-sm" onclick="const box = document.getElementById('peserta-new-agenda'); box.style.display = box.style.display === 'none' ? 'block' : 'none';">
+                        + Tambah Agenda
+                    </button>
+                </div>
+
+                <div id="peserta-new-agenda" style="display: none; padding: 16px 20px; border-bottom: 1px solid var(--ed-rule); background: var(--ed-paper-tint);">
+                    <form method="POST" action="{{ route('portal.peserta.itineraries.store') }}">
+                        @csrf
+                        <div class="ed-form-grid">
+                            <div class="ed-field">
+                                <label>Kategori Agenda</label>
+                                <select name="category" required>
+                                    <option value="{{ \App\Models\ParticipantItinerary::CATEGORY_CONFERENCE }}">Sesi Konferensi</option>
+                                    <option value="{{ \App\Models\ParticipantItinerary::CATEGORY_ADDITIONAL }}">Program Kunjungan Budaya Bali</option>
+                                </select>
+                            </div>
+                            <div class="ed-field"><label>Hari / Tanggal</label><input name="day_label" required placeholder="Contoh: Day 2 · 20 Aug"></div>
+                            <div class="ed-field ed-field-full"><label>Nama Sesi / Agenda Kunjungan</label><input name="title" required placeholder="Contoh: Workshop Penelitian & Kunjungan Desa Budaya"></div>
+                            <div class="ed-field"><label>Jam</label><input name="schedule_time" required placeholder="Contoh: 13:00 – 15:00 WITA"></div>
+                            <div class="ed-field"><label>Lokasi</label><input name="location" required placeholder="Contoh: Nusa Dua / Ubud, Bali"></div>
+                        </div>
+                        <div style="margin-top: 12px; display: flex; justify-content: flex-end; gap: 8px;">
+                            <button type="button" class="ed-btn ed-btn-subtle ed-btn-sm" onclick="document.getElementById('peserta-new-agenda').style.display='none';">Batal</button>
+                            <button type="submit" class="ed-btn ed-btn-primary ed-btn-sm">Simpan Agenda</button>
+                        </div>
+                    </form>
                 </div>
 
                 <div class="ps-agenda-section">
@@ -548,12 +574,19 @@
                                 <strong>{{ $item->title }}</strong>
                                 <small>{{ $item->day_label }} &middot; {{ $item->schedule_time }} &middot; {{ $item->location }}</small>
                             </div>
-                            <form method="POST" action="{{ route('portal.peserta.itineraries.toggle', $item) }}">
-                                @csrf
-                                <button type="submit" class="ps-check-btn {{ $item->is_selected ? 'is-on' : '' }}">
-                                    {{ $item->is_selected ? '✓ Terpilih' : '+ Pilih' }}
-                                </button>
-                            </form>
+                            <div style="display: flex; align-items: center; gap: 6px;">
+                                <form method="POST" action="{{ route('portal.peserta.itineraries.toggle', $item) }}">
+                                    @csrf
+                                    <button type="submit" class="ps-check-btn {{ $item->is_selected ? 'is-on' : '' }}">
+                                        {{ $item->is_selected ? '✓ Terpilih' : '+ Pilih' }}
+                                    </button>
+                                </form>
+                                <form method="POST" action="{{ route('portal.peserta.itineraries.destroy', $item) }}" onsubmit="return confirm('Hapus agenda ini?');">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button type="submit" class="ed-btn ed-btn-subtle ed-btn-sm">Hapus</button>
+                                </form>
+                            </div>
                         </div>
                     @empty
                         <p style="margin: 0; font-size: 13px; color: var(--ed-muted);">Belum ada sesi konferensi yang dibuka panitia untuk akun ini.</p>
@@ -568,12 +601,19 @@
                                 <strong>{{ $item->title }}</strong>
                                 <small>{{ $item->day_label }} &middot; {{ $item->schedule_time }} &middot; {{ $item->location }}</small>
                             </div>
-                            <form method="POST" action="{{ route('portal.peserta.itineraries.toggle', $item) }}">
-                                @csrf
-                                <button type="submit" class="ps-check-btn {{ $item->is_selected ? 'is-on' : '' }}">
-                                    {{ $item->is_selected ? '✓ Masuk Rencana' : '+ Ikut' }}
-                                </button>
-                            </form>
+                            <div style="display: flex; align-items: center; gap: 6px;">
+                                <form method="POST" action="{{ route('portal.peserta.itineraries.toggle', $item) }}">
+                                    @csrf
+                                    <button type="submit" class="ps-check-btn {{ $item->is_selected ? 'is-on' : '' }}">
+                                        {{ $item->is_selected ? '✓ Masuk Rencana' : '+ Ikut' }}
+                                    </button>
+                                </form>
+                                <form method="POST" action="{{ route('portal.peserta.itineraries.destroy', $item) }}" onsubmit="return confirm('Hapus agenda ini?');">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button type="submit" class="ed-btn ed-btn-subtle ed-btn-sm">Hapus</button>
+                                </form>
+                            </div>
                         </div>
                     @empty
                         <p style="margin: 0; font-size: 13px; color: var(--ed-muted);">Belum ada program kunjungan tambahan yang terdaftar.</p>

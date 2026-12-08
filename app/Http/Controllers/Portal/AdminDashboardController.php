@@ -5,6 +5,9 @@ namespace App\Http\Controllers\Portal;
 use App\Http\Controllers\Controller;
 use App\Models\AbstractSubmission;
 use App\Models\CommitteeMember;
+use App\Models\ConferenceJournal;
+use App\Models\ConferencePartner;
+use App\Models\ConferenceProceeding;
 use App\Models\ConferenceRoom;
 use App\Models\PaymentInvoice;
 use App\Models\PresentationSchedule;
@@ -13,6 +16,7 @@ use App\Models\SitePage;
 use App\Models\SiteSetting;
 use App\Models\User;
 use App\Support\AvatarUpload;
+use App\Support\ConferenceMailer;
 use App\Support\PageBlockCodec;
 use App\Support\Site;
 use Carbon\Carbon;
@@ -27,7 +31,7 @@ class AdminDashboardController extends Controller
     public function index(Request $request): View
     {
         $tab = (string) $request->query('tab', 'ringkasan');
-        $allowedTabs = ['ringkasan', 'abstrak', 'jadwal', 'reviewer', 'komite', 'pesan', 'keuangan', 'pengguna', 'pengaturan', 'halaman'];
+        $allowedTabs = ['ringkasan', 'abstrak', 'jadwal', 'reviewer', 'komite', 'partner', 'publikasi', 'news', 'pesan', 'keuangan', 'pengguna', 'pengaturan', 'navbar', 'halaman'];
         if (! in_array($tab, $allowedTabs, true)) {
             $tab = 'ringkasan';
         }
@@ -44,6 +48,10 @@ class AdminDashboardController extends Controller
             'reviewer_total' => CommitteeMember::onlyReviewers()->count(),
             'committee_pending' => CommitteeMember::onlyCommittee()->where('status', CommitteeMember::STATUS_PENDING)->count(),
             'committee_total' => CommitteeMember::onlyCommittee()->count(),
+            'partners_total' => ConferencePartner::count(),
+            'partners_visible' => ConferencePartner::where('is_visible', true)->count(),
+            'journals_total' => ConferenceJournal::count(),
+            'proceedings_total' => ConferenceProceeding::count(),
             'enquiries_new' => PublicEnquiry::where('status', PublicEnquiry::STATUS_NEW)->count(),
             'enquiries_total' => PublicEnquiry::count(),
             'pending_invoices' => PaymentInvoice::where('status', PaymentInvoice::STATUS_PENDING_VERIFICATION)->count(),
@@ -171,6 +179,90 @@ class AdminDashboardController extends Controller
                 ? CommitteeMember::REVIEWER_DIVISIONS
                 : CommitteeMember::COMMITTEE_DIVISIONS;
             $viewData['userDirectory'] = $this->buildUserDirectory();
+        } elseif ($tab === 'partner') {
+            $categoryFilter = (string) $request->query('category', '');
+            $search = trim((string) $request->query('q', ''));
+            $q = ConferencePartner::query()->with(['enquiry', 'creator']);
+            if ($categoryFilter !== '') {
+                $q->where('category', $categoryFilter);
+            }
+            if ($search !== '') {
+                $q->where(function ($sub) use ($search) {
+                    $sub->where('name', 'like', "%{$search}%")
+                        ->orWhere('role_label', 'like', "%{$search}%")
+                        ->orWhere('location', 'like', "%{$search}%")
+                        ->orWhere('summary', 'like', "%{$search}%");
+                });
+            }
+            $viewData['partners'] = $q
+                ->orderByRaw("CASE WHEN category = 'host' THEN 0 WHEN category = 'co_host' THEN 1 ELSE 2 END")
+                ->orderBy('sort_order')
+                ->orderBy('id')
+                ->get();
+            $viewData['categoryFilter'] = $categoryFilter;
+            $viewData['search'] = $search;
+            $viewData['partnerCategories'] = ConferencePartner::CATEGORIES;
+            $viewData['partnerCounts'] = [
+                'host' => ConferencePartner::where('category', ConferencePartner::CATEGORY_HOST)->count(),
+                'co_host' => ConferencePartner::where('category', ConferencePartner::CATEGORY_CO_HOST)->count(),
+                'academic_partner' => ConferencePartner::where('category', ConferencePartner::CATEGORY_ACADEMIC)->count(),
+            ];
+        } elseif ($tab === 'publikasi') {
+            $subTab = (string) $request->query('sub', 'journals');
+            if (! in_array($subTab, ['journals', 'proceedings'], true)) {
+                $subTab = 'journals';
+            }
+            $categoryFilter = (string) $request->query('category', '');
+            $search = trim((string) $request->query('q', ''));
+
+            $jq = ConferenceJournal::query()->orderBy('is_visible')->orderBy('sort_order')->orderByDesc('id');
+            if ($subTab === 'journals' && $categoryFilter !== '') {
+                $jq->where('category', $categoryFilter);
+            }
+            if ($subTab === 'journals' && $search !== '') {
+                $jq->where(function ($sub) use ($search) {
+                    $sub->where('full_name', 'like', "%{$search}%")
+                        ->orWhere('abbreviation', 'like', "%{$search}%")
+                        ->orWhere('publisher', 'like', "%{$search}%")
+                        ->orWhere('e_issn', 'like', "%{$search}%")
+                        ->orWhere('p_issn', 'like', "%{$search}%");
+                });
+            }
+
+            $pq = ConferenceProceeding::query()->orderBy('is_visible')->orderBy('sort_order')->orderByDesc('id');
+            if ($subTab === 'proceedings' && $search !== '') {
+                $pq->where(function ($sub) use ($search) {
+                    $sub->where('full_name', 'like', "%{$search}%")
+                        ->orWhere('abbreviation', 'like', "%{$search}%")
+                        ->orWhere('conference_name', 'like', "%{$search}%")
+                        ->orWhere('publisher', 'like', "%{$search}%")
+                        ->orWhere('e_isbn', 'like', "%{$search}%")
+                        ->orWhere('p_isbn', 'like', "%{$search}%");
+                });
+            }
+
+            $viewData['pubSubTab'] = $subTab;
+            $viewData['categoryFilter'] = $categoryFilter;
+            $viewData['search'] = $search;
+            $viewData['journalCategories'] = ConferenceJournal::CATEGORIES;
+            $viewData['journals'] = $jq->get();
+            $viewData['proceedings'] = $pq->get();
+        } elseif ($tab === 'news') {
+            $newsPage = $this->loadNewsSitePage();
+            $blocks = is_array($newsPage->blocks) ? $newsPage->blocks : [];
+            $galleryItems = [];
+            $articleItems = [];
+            foreach ($blocks as $b) {
+                if (($b['type'] ?? null) === 'gallery') {
+                    $galleryItems = array_values((array) ($b['items'] ?? []));
+                } elseif (($b['type'] ?? null) === 'news') {
+                    $articleItems = array_values((array) ($b['items'] ?? []));
+                }
+            }
+            $viewData['newsPage'] = $newsPage;
+            $viewData['newsSubTab'] = in_array($request->query('sub'), ['gallery', 'articles'], true) ? $request->query('sub') : 'gallery';
+            $viewData['galleryItems'] = $galleryItems;
+            $viewData['articleItems'] = $articleItems;
         } elseif ($tab === 'pesan') {
             $typeFilter = (string) $request->query('type', '');
             $statusFilter = (string) $request->query('status', '');
@@ -247,6 +339,13 @@ class AdminDashboardController extends Controller
         } elseif ($tab === 'pengaturan') {
             $viewData['settings'] = SiteSetting::allValues();
             $viewData['subTab'] = (string) $request->query('section', 'identitas');
+        } elseif ($tab === 'navbar') {
+            $viewData['navbarTree'] = Site::rawMenuTree();
+            $viewData['navbarIsCustom'] = trim((string) SiteSetting::getValue('navbar_menu_json', '')) !== '';
+            $viewData['availablePaths'] = array_merge(
+                ['/' => '/ (Beranda)', '/abstract-submission' => '/abstract-submission', '/registration' => '/registration'],
+                collect(Site::rawContentPages())->mapWithKeys(fn (array $p, string $path) => [$path => '/' . $path . ' · ' . ($p['title'] ?? $path)])->all()
+            );
         } elseif ($tab === 'halaman') {
             if (SitePage::count() === 0) {
                 SitePage::syncFromContentFiles(false);
@@ -282,7 +381,7 @@ class AdminDashboardController extends Controller
             'author_email' => ['required', 'email', 'max:255'],
             'phone_whatsapp' => ['required', 'string', 'max:40'],
             'affiliation' => ['required', 'string', 'max:255'],
-            'co_authors' => ['nullable', 'string', 'max:255'],
+            'co_authors' => ['nullable', 'string', 'max:1000'],
             'track' => ['required', 'string', 'max:180'],
             'presentation_format' => ['required', 'in:in_person_oral,in_person_poster,virtual_live'],
             'title' => ['required', 'string', 'max:220'],
@@ -313,7 +412,7 @@ class AdminDashboardController extends Controller
             'author_email' => $submittedEmail,
             'phone_whatsapp' => $validated['phone_whatsapp'],
             'affiliation' => $validated['affiliation'],
-            'co_authors' => $validated['co_authors'] ?? null,
+            'co_authors' => AbstractSubmission::normalizeCoAuthors($validated['co_authors'] ?? null),
             'track' => $validated['track'],
             'presentation_format' => $validated['presentation_format'],
             'title' => $validated['title'],
@@ -337,12 +436,28 @@ class AdminDashboardController extends Controller
             'reviewer_id' => ['required', 'exists:users,id'],
         ]);
 
+        $reviewer = User::findOrFail($validated['reviewer_id']);
+        $reviewerTrack = CommitteeMember::query()
+            ->where(function ($q) use ($reviewer) {
+                $q->where('user_id', $reviewer->id)
+                    ->orWhere('email', $reviewer->email);
+            })
+            ->whereNotNull('track')
+            ->where('track', '!=', '')
+            ->value('track');
+
+        if ($reviewerTrack && $submission->track !== $reviewerTrack) {
+            return back()->withErrors([
+                'reviewer_id' => "Penugasan ditolak: {$reviewer->name} terdaftar di {$reviewerTrack}, sedangkan naskah {$submission->code} berada di {$submission->track}.",
+            ]);
+        }
+
         $submission->update([
             'reviewer_id' => $validated['reviewer_id'],
             'status' => AbstractSubmission::STATUS_UNDER_REVIEW,
         ]);
 
-        return back()->with('portal_success', "Reviewer ditugaskan untuk {$submission->code}. Naskah kini masuk meja penilaian Reviewer.");
+        return back()->with('portal_success', "Reviewer {$reviewer->name} ditugaskan untuk {$submission->code}. Naskah kini masuk meja penilaian Reviewer.");
     }
 
     public function finalDecision(Request $request, AbstractSubmission $submission): RedirectResponse
@@ -415,14 +530,16 @@ class AdminDashboardController extends Controller
         $validated = $request->validate([
             'author_name' => ['required', 'string', 'max:255'],
             'affiliation' => ['required', 'string', 'max:255'],
-            'co_authors' => ['nullable', 'string', 'max:255'],
+            'co_authors' => ['nullable', 'string', 'max:1000'],
             'track' => ['required', 'string', 'max:180'],
             'title' => ['required', 'string', 'max:220'],
             'phone_whatsapp' => ['required', 'string', 'max:40'],
             'profile_photo' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
         ]);
 
-        $submission->update(collect($validated)->except('profile_photo')->all());
+        $updateData = collect($validated)->except('profile_photo')->all();
+        $updateData['co_authors'] = AbstractSubmission::normalizeCoAuthors($updateData['co_authors'] ?? null);
+        $submission->update($updateData);
 
         if ($request->hasFile('profile_photo')) {
             $author = $submission->author;
@@ -609,10 +726,30 @@ class AdminDashboardController extends Controller
 
             Site::clearCache();
 
+            ConferenceMailer::sendSafe(
+                recipientEmail: $committeeMember->email,
+                subject: 'ICSoLT 2027 · Reviewer Account Approved',
+                kicker: 'Reviewer Portal Access',
+                heading: 'Your Reviewer Application Has Been Approved',
+                greeting: 'Dear ' . $committeeMember->displayName() . ',',
+                paragraphs: [
+                    'We are pleased to inform you that your application to join the ICSoLT 2027 review panel has been approved.',
+                    'Your Reviewer Portal account is now active. Please sign in using your registered email and default password below (we recommend updating your password after signing in).',
+                ],
+                details: [
+                    'Role' => $committeeMember->role_title ?: $committeeMember->division,
+                    'Primary Track' => $committeeMember->track ?: 'All Tracks',
+                    'Login Email' => $user->email,
+                    'Default Password' => 'password',
+                ],
+                actionLabel: 'Sign In to Reviewer Portal',
+                actionUrl: url('/login'),
+            );
+
             return back()->with('portal_success', "{$committeeMember->name} disetujui sebagai Reviewer, otomatis mendapat akun login Reviewer ({$user->email} / password: password), dan tampil (Show) di halaman Committee.");
         }
 
-        // Join as Committee (Organising Committee / Advisory / Steering Contributor): data only, NO portal login account created
+        // Join as Committee (Organising Committee / Steering Committee): data only, NO portal login account created
         $committeeMember->update([
             'status' => CommitteeMember::STATUS_APPROVED,
             'is_visible' => true,
@@ -621,6 +758,23 @@ class AdminDashboardController extends Controller
         ]);
 
         Site::clearCache();
+
+        ConferenceMailer::sendSafe(
+            recipientEmail: $committeeMember->email,
+            subject: 'ICSoLT 2027 · Committee Membership Approved',
+            kicker: 'Conference Committee',
+            heading: 'Your Committee Membership Is Confirmed',
+            greeting: 'Dear ' . $committeeMember->displayName() . ',',
+            paragraphs: [
+                'We are pleased to confirm your appointment to the ICSoLT 2027 Conference Committee. Your profile is now listed on the official Conference Committee page.',
+            ],
+            details: [
+                'Role' => $committeeMember->role_title ?: $committeeMember->division,
+                'Institution' => $committeeMember->affiliation,
+            ],
+            actionLabel: 'View Conference Committee',
+            actionUrl: url('/conference/committee'),
+        );
 
         return back()->with('portal_success', "{$committeeMember->name} disetujui sebagai anggota Komite (data saja, tanpa akun login) dan tampil (Show) di halaman Committee.");
     }
@@ -633,6 +787,18 @@ class AdminDashboardController extends Controller
         ]);
 
         Site::clearCache();
+
+        ConferenceMailer::sendSafe(
+            recipientEmail: $committeeMember->email,
+            subject: 'ICSoLT 2027 · Committee / Reviewer Application Update',
+            kicker: 'Application Update',
+            heading: 'Application Status Update',
+            greeting: 'Dear ' . $committeeMember->displayName() . ',',
+            paragraphs: [
+                'Thank you for your interest in contributing to ICSoLT 2027. After careful review, we are unable to confirm your committee/reviewer placement for this edition.',
+                'We warmly welcome your participation as a presenter or attendee at the conference.',
+            ],
+        );
 
         return back()->with('portal_success', "Pendaftaran komite {$committeeMember->name} ditolak.");
     }
@@ -690,6 +856,675 @@ class AdminDashboardController extends Controller
         return back()->with('portal_success', 'Pesan / permintaan publik telah dihapus.');
     }
 
+    // ---------------------------------------------------------------- Conference Partners (Host, Co-Host, Academic Partner)
+
+    public function publishEnquiryAsPartner(Request $request, PublicEnquiry $enquiry): RedirectResponse
+    {
+        $rawCategory = $enquiry->metadata['partner_role']
+            ?? ($enquiry->enquiry_type === 'host' ? 'host' : ($enquiry->enquiry_type === 'co-host' ? 'co_host' : 'academic_partner'));
+        $category = ConferencePartner::normalizeCategory((string) $rawCategory);
+
+        $partner = ConferencePartner::updateOrCreate(
+            ['enquiry_id' => $enquiry->id],
+            [
+                'category' => $category,
+                'role_label' => ConferencePartner::DEFAULT_ROLE_LABELS[$category] ?? 'Partner',
+                'name' => $enquiry->organisation ?: ($enquiry->name ?: 'Partner Institution'),
+                'logo_path' => $enquiry->logo_file,
+                'cta_label' => $category === ConferencePartner::CATEGORY_ACADEMIC ? 'Contact Coordinator' : 'Contact Secretariat',
+                'cta_href' => $enquiry->email ? ('mailto:' . $enquiry->email) : '#partner-form',
+                'summary' => $enquiry->message,
+                'is_visible' => true,
+                'created_by' => $request->user()->id,
+            ]
+        );
+
+        $enquiry->update([
+            'status' => PublicEnquiry::STATUS_RESOLVED,
+            'handled_by' => $request->user()->id,
+            'handled_at' => now(),
+            'admin_notes' => trim(($enquiry->admin_notes ? $enquiry->admin_notes . ' | ' : '') . "Dipublikasikan ke {$partner->categoryLabel()}"),
+        ]);
+
+        Site::clearCache();
+
+        ConferenceMailer::sendSafe(
+            recipientEmail: $enquiry->email,
+            subject: "ICSoLT 2027 · {$partner->categoryLabel()} Partnership Approved",
+            kicker: 'Institutional Partnership',
+            heading: 'Your Institutional Partnership Is Published',
+            greeting: 'Dear ' . ($enquiry->name ?: $partner->name) . ',',
+            paragraphs: [
+                "We are pleased to confirm that {$partner->name} has been approved and published as an official {$partner->categoryLabel()} for ICSoLT 2027.",
+            ],
+            details: [
+                'Institution' => $partner->name,
+                'Category' => $partner->categoryLabel(),
+            ],
+            actionLabel: 'View Host & Co-Host Page',
+            actionUrl: url('/host-and-co-host'),
+        );
+
+        return redirect()
+            ->route('portal.admin', ['tab' => 'partner'])
+            ->with('portal_success', "{$partner->name} disetujui & dipublikasikan sebagai {$partner->categoryLabel()} di halaman /host-and-co-host.");
+    }
+
+    public function rejectEnquiryAsPartner(Request $request, PublicEnquiry $enquiry): RedirectResponse
+    {
+        $enquiry->update([
+            'status' => PublicEnquiry::STATUS_RESOLVED,
+            'handled_by' => $request->user()->id,
+            'handled_at' => now(),
+            'admin_notes' => trim(($enquiry->admin_notes ? $enquiry->admin_notes . ' | ' : '') . 'Ditolak oleh Admin'),
+        ]);
+
+        ConferenceMailer::sendSafe(
+            recipientEmail: $enquiry->email,
+            subject: 'ICSoLT 2027 · Partnership Application Update',
+            kicker: 'Institutional Partnership',
+            heading: 'Partnership Application Update',
+            greeting: 'Dear ' . ($enquiry->name ?: 'Partner') . ',',
+            paragraphs: [
+                'Thank you for your interest in partnering with ICSoLT 2027. At this time, we are unable to proceed with your institutional partnership request.',
+            ],
+        );
+
+        return back()->with('portal_success', "Permintaan partner dari {$enquiry->name} ditolak.");
+    }
+
+    public function approvePartner(ConferencePartner $conferencePartner): RedirectResponse
+    {
+        $conferencePartner->update(['status' => 'approved', 'is_visible' => true]);
+        Site::clearCache();
+
+        return back()->with('portal_success', "{$conferencePartner->name} disetujui dan tampil di website.");
+    }
+
+    public function rejectPartner(ConferencePartner $conferencePartner): RedirectResponse
+    {
+        $conferencePartner->update(['status' => 'rejected', 'is_visible' => false]);
+        Site::clearCache();
+
+        return back()->with('portal_success', "{$conferencePartner->name} ditolak.");
+    }
+
+    public function storePartner(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'category' => ['required', Rule::in(array_keys(ConferencePartner::CATEGORIES))],
+            'role_label' => ['nullable', 'string', 'max:120'],
+            'name' => ['required', 'string', 'max:255'],
+            'location' => ['nullable', 'string', 'max:255'],
+            'cta_label' => ['nullable', 'string', 'max:120'],
+            'cta_href' => ['nullable', 'string', 'max:500'],
+            'summary' => ['nullable', 'string', 'max:2000'],
+            'sort_order' => ['nullable', 'integer', 'min:0', 'max:999'],
+            'is_visible' => ['nullable', 'boolean'],
+            'logo' => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp,svg', 'max:2048'],
+        ]);
+
+        $logoPath = $request->hasFile('logo')
+            ? AvatarUpload::storePartnerLogo($request->file('logo'), $validated['category'])
+            : null;
+
+        $partner = ConferencePartner::create([
+            'category' => $validated['category'],
+            'role_label' => trim((string) ($validated['role_label'] ?? '')) ?: (ConferencePartner::DEFAULT_ROLE_LABELS[$validated['category']] ?? null),
+            'name' => $validated['name'],
+            'location' => trim((string) ($validated['location'] ?? '')) ?: null,
+            'logo_path' => $logoPath,
+            'cta_label' => trim((string) ($validated['cta_label'] ?? '')) ?: null,
+            'cta_href' => trim((string) ($validated['cta_href'] ?? '')) ?: null,
+            'summary' => trim((string) ($validated['summary'] ?? '')) ?: null,
+            'sort_order' => (int) ($validated['sort_order'] ?? 0),
+            'is_visible' => $request->boolean('is_visible', true),
+            'created_by' => $request->user()->id,
+        ]);
+
+        Site::clearCache();
+
+        return redirect()
+            ->route('portal.admin', ['tab' => 'partner'])
+            ->with('portal_success', "{$partner->name} ({$partner->categoryLabel()}) berhasil ditambahkan dan tayang di website.");
+    }
+
+    public function updatePartner(Request $request, ConferencePartner $conferencePartner): RedirectResponse
+    {
+        $validated = $request->validate([
+            'category' => ['required', Rule::in(array_keys(ConferencePartner::CATEGORIES))],
+            'role_label' => ['nullable', 'string', 'max:120'],
+            'name' => ['required', 'string', 'max:255'],
+            'location' => ['nullable', 'string', 'max:255'],
+            'cta_label' => ['nullable', 'string', 'max:120'],
+            'cta_href' => ['nullable', 'string', 'max:500'],
+            'summary' => ['nullable', 'string', 'max:2000'],
+            'sort_order' => ['nullable', 'integer', 'min:0', 'max:999'],
+            'logo' => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp,svg', 'max:2048'],
+        ]);
+
+        $payload = [
+            'category' => $validated['category'],
+            'role_label' => trim((string) ($validated['role_label'] ?? '')) ?: null,
+            'name' => $validated['name'],
+            'location' => trim((string) ($validated['location'] ?? '')) ?: null,
+            'cta_label' => trim((string) ($validated['cta_label'] ?? '')) ?: null,
+            'cta_href' => trim((string) ($validated['cta_href'] ?? '')) ?: null,
+            'summary' => trim((string) ($validated['summary'] ?? '')) ?: null,
+            'sort_order' => (int) ($validated['sort_order'] ?? 0),
+        ];
+
+        if ($request->hasFile('logo')) {
+            AvatarUpload::delete($conferencePartner->logo_path);
+            $payload['logo_path'] = AvatarUpload::storePartnerLogo($request->file('logo'), $validated['category'] . '-' . $conferencePartner->id);
+        }
+
+        $conferencePartner->update($payload);
+        Site::clearCache();
+
+        return back()->with('portal_success', "Data partner {$conferencePartner->name} diperbarui.");
+    }
+
+    public function togglePartnerVisibility(ConferencePartner $conferencePartner): RedirectResponse
+    {
+        $next = ! (bool) $conferencePartner->is_visible;
+        $conferencePartner->update(['is_visible' => $next]);
+        Site::clearCache();
+
+        return back()->with(
+            'portal_success',
+            $next
+                ? "{$conferencePartner->name} sekarang TAMPIL (Show) di halaman Partner."
+                : "{$conferencePartner->name} disembunyikan (Hide) dari halaman publik."
+        );
+    }
+
+    public function destroyPartner(ConferencePartner $conferencePartner): RedirectResponse
+    {
+        $name = $conferencePartner->name;
+        AvatarUpload::delete($conferencePartner->logo_path);
+        $conferencePartner->delete();
+        Site::clearCache();
+
+        return back()->with('portal_success', "Data partner {$name} dihapus.");
+    }
+
+    // ---------------------------------------------------------------- Journals & Proceedings
+
+    public function storeJournal(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'category' => ['required', Rule::in(array_keys(ConferenceJournal::CATEGORIES))],
+            'e_issn' => ['nullable', 'string', 'max:60'],
+            'p_issn' => ['nullable', 'string', 'max:60'],
+            'abbreviation' => ['required', 'string', 'max:60'],
+            'full_name' => ['required', 'string', 'max:255'],
+            'publisher' => ['nullable', 'string', 'max:255'],
+            'short_description' => ['nullable', 'string', 'max:3000'],
+            'url_journal' => ['nullable', 'url', 'max:500'],
+            'url_current' => ['nullable', 'url', 'max:500'],
+            'url_indexing' => ['nullable', 'url', 'max:500'],
+            'sort_order' => ['nullable', 'integer', 'min:0', 'max:999'],
+            'is_visible' => ['nullable', 'boolean'],
+            'cover' => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp,svg', 'max:2048'],
+        ]);
+
+        $coverPath = $request->hasFile('cover')
+            ? AvatarUpload::storePublicationCover($request->file('cover'), 'journal-' . $validated['abbreviation'])
+            : null;
+
+        $journal = ConferenceJournal::create([
+            'category' => $validated['category'],
+            'e_issn' => trim((string) ($validated['e_issn'] ?? '')) ?: null,
+            'p_issn' => trim((string) ($validated['p_issn'] ?? '')) ?: null,
+            'abbreviation' => $validated['abbreviation'],
+            'full_name' => $validated['full_name'],
+            'publisher' => trim((string) ($validated['publisher'] ?? '')) ?: null,
+            'short_description' => trim((string) ($validated['short_description'] ?? '')) ?: null,
+            'cover_path' => $coverPath,
+            'url_journal' => trim((string) ($validated['url_journal'] ?? '')) ?: null,
+            'url_current' => trim((string) ($validated['url_current'] ?? '')) ?: null,
+            'url_indexing' => trim((string) ($validated['url_indexing'] ?? '')) ?: null,
+            'sort_order' => (int) ($validated['sort_order'] ?? 0),
+            'is_visible' => $request->boolean('is_visible', true),
+            'created_by' => $request->user()->id,
+        ]);
+
+        Site::clearCache();
+
+        return redirect()
+            ->route('portal.admin', ['tab' => 'publikasi', 'sub' => 'journals'])
+            ->with('portal_success', "Journal {$journal->abbreviation} ({$journal->full_name}) berhasil ditambahkan.");
+    }
+
+    public function updateJournal(Request $request, ConferenceJournal $conferenceJournal): RedirectResponse
+    {
+        $validated = $request->validate([
+            'category' => ['required', Rule::in(array_keys(ConferenceJournal::CATEGORIES))],
+            'e_issn' => ['nullable', 'string', 'max:60'],
+            'p_issn' => ['nullable', 'string', 'max:60'],
+            'abbreviation' => ['required', 'string', 'max:60'],
+            'full_name' => ['required', 'string', 'max:255'],
+            'publisher' => ['nullable', 'string', 'max:255'],
+            'short_description' => ['nullable', 'string', 'max:3000'],
+            'url_journal' => ['nullable', 'url', 'max:500'],
+            'url_current' => ['nullable', 'url', 'max:500'],
+            'url_indexing' => ['nullable', 'url', 'max:500'],
+            'sort_order' => ['nullable', 'integer', 'min:0', 'max:999'],
+            'cover' => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp,svg', 'max:2048'],
+        ]);
+
+        $payload = [
+            'category' => $validated['category'],
+            'e_issn' => trim((string) ($validated['e_issn'] ?? '')) ?: null,
+            'p_issn' => trim((string) ($validated['p_issn'] ?? '')) ?: null,
+            'abbreviation' => $validated['abbreviation'],
+            'full_name' => $validated['full_name'],
+            'publisher' => trim((string) ($validated['publisher'] ?? '')) ?: null,
+            'short_description' => trim((string) ($validated['short_description'] ?? '')) ?: null,
+            'url_journal' => trim((string) ($validated['url_journal'] ?? '')) ?: null,
+            'url_current' => trim((string) ($validated['url_current'] ?? '')) ?: null,
+            'url_indexing' => trim((string) ($validated['url_indexing'] ?? '')) ?: null,
+            'sort_order' => (int) ($validated['sort_order'] ?? 0),
+        ];
+
+        if ($request->hasFile('cover')) {
+            AvatarUpload::delete($conferenceJournal->cover_path);
+            $payload['cover_path'] = AvatarUpload::storePublicationCover($request->file('cover'), 'journal-' . $conferenceJournal->id);
+        }
+
+        $conferenceJournal->update($payload);
+        Site::clearCache();
+
+        return back()->with('portal_success', "Data journal {$conferenceJournal->full_name} diperbarui.");
+    }
+
+    public function approveJournal(ConferenceJournal $conferenceJournal): RedirectResponse
+    {
+        $conferenceJournal->update(['status' => 'approved', 'is_visible' => true]);
+        Site::clearCache();
+
+        return back()->with('portal_success', "Journal {$conferenceJournal->abbreviation} disetujui dan tampil di /journal.");
+    }
+
+    public function rejectJournal(ConferenceJournal $conferenceJournal): RedirectResponse
+    {
+        $conferenceJournal->update(['status' => 'rejected', 'is_visible' => false]);
+        Site::clearCache();
+
+        return back()->with('portal_success', "Journal {$conferenceJournal->abbreviation} ditolak.");
+    }
+
+    public function toggleJournalVisibility(ConferenceJournal $conferenceJournal): RedirectResponse
+    {
+        $next = ! (bool) $conferenceJournal->is_visible;
+        $conferenceJournal->update(['is_visible' => $next]);
+        Site::clearCache();
+
+        return back()->with('portal_success', $next ? "Journal {$conferenceJournal->abbreviation} ditampilkan (Show)." : "Journal {$conferenceJournal->abbreviation} disembunyikan (Hide).");
+    }
+
+    public function destroyJournal(ConferenceJournal $conferenceJournal): RedirectResponse
+    {
+        $name = $conferenceJournal->full_name;
+        AvatarUpload::delete($conferenceJournal->cover_path);
+        $conferenceJournal->delete();
+        Site::clearCache();
+
+        return back()->with('portal_success', "Journal {$name} dihapus.");
+    }
+
+    public function storeProceeding(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'e_isbn' => ['nullable', 'string', 'max:80'],
+            'p_isbn' => ['nullable', 'string', 'max:80'],
+            'abbreviation' => ['required', 'string', 'max:60'],
+            'full_name' => ['required', 'string', 'max:255'],
+            'conference_name' => ['nullable', 'string', 'max:255'],
+            'publisher' => ['nullable', 'string', 'max:255'],
+            'short_description' => ['nullable', 'string', 'max:3000'],
+            'url_proceedings' => ['nullable', 'url', 'max:500'],
+            'url_indexing' => ['nullable', 'url', 'max:500'],
+            'sort_order' => ['nullable', 'integer', 'min:0', 'max:999'],
+            'is_visible' => ['nullable', 'boolean'],
+            'cover' => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp,svg', 'max:2048'],
+        ]);
+
+        $coverPath = $request->hasFile('cover')
+            ? AvatarUpload::storePublicationCover($request->file('cover'), 'proceeding-' . $validated['abbreviation'])
+            : null;
+
+        $proc = ConferenceProceeding::create([
+            'e_isbn' => trim((string) ($validated['e_isbn'] ?? '')) ?: null,
+            'p_isbn' => trim((string) ($validated['p_isbn'] ?? '')) ?: null,
+            'abbreviation' => $validated['abbreviation'],
+            'full_name' => $validated['full_name'],
+            'conference_name' => trim((string) ($validated['conference_name'] ?? '')) ?: null,
+            'publisher' => trim((string) ($validated['publisher'] ?? '')) ?: null,
+            'short_description' => trim((string) ($validated['short_description'] ?? '')) ?: null,
+            'cover_path' => $coverPath,
+            'url_proceedings' => trim((string) ($validated['url_proceedings'] ?? '')) ?: null,
+            'url_indexing' => trim((string) ($validated['url_indexing'] ?? '')) ?: null,
+            'sort_order' => (int) ($validated['sort_order'] ?? 0),
+            'is_visible' => $request->boolean('is_visible', true),
+            'created_by' => $request->user()->id,
+        ]);
+
+        Site::clearCache();
+
+        return redirect()
+            ->route('portal.admin', ['tab' => 'publikasi', 'sub' => 'proceedings'])
+            ->with('portal_success', "Proceeding {$proc->abbreviation} berhasil ditambahkan.");
+    }
+
+    public function updateProceeding(Request $request, ConferenceProceeding $conferenceProceeding): RedirectResponse
+    {
+        $validated = $request->validate([
+            'e_isbn' => ['nullable', 'string', 'max:80'],
+            'p_isbn' => ['nullable', 'string', 'max:80'],
+            'abbreviation' => ['required', 'string', 'max:60'],
+            'full_name' => ['required', 'string', 'max:255'],
+            'conference_name' => ['nullable', 'string', 'max:255'],
+            'publisher' => ['nullable', 'string', 'max:255'],
+            'short_description' => ['nullable', 'string', 'max:3000'],
+            'url_proceedings' => ['nullable', 'url', 'max:500'],
+            'url_indexing' => ['nullable', 'url', 'max:500'],
+            'sort_order' => ['nullable', 'integer', 'min:0', 'max:999'],
+            'cover' => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp,svg', 'max:2048'],
+        ]);
+
+        $payload = [
+            'e_isbn' => trim((string) ($validated['e_isbn'] ?? '')) ?: null,
+            'p_isbn' => trim((string) ($validated['p_isbn'] ?? '')) ?: null,
+            'abbreviation' => $validated['abbreviation'],
+            'full_name' => $validated['full_name'],
+            'conference_name' => trim((string) ($validated['conference_name'] ?? '')) ?: null,
+            'publisher' => trim((string) ($validated['publisher'] ?? '')) ?: null,
+            'short_description' => trim((string) ($validated['short_description'] ?? '')) ?: null,
+            'url_proceedings' => trim((string) ($validated['url_proceedings'] ?? '')) ?: null,
+            'url_indexing' => trim((string) ($validated['url_indexing'] ?? '')) ?: null,
+            'sort_order' => (int) ($validated['sort_order'] ?? 0),
+        ];
+
+        if ($request->hasFile('cover')) {
+            AvatarUpload::delete($conferenceProceeding->cover_path);
+            $payload['cover_path'] = AvatarUpload::storePublicationCover($request->file('cover'), 'proceeding-' . $conferenceProceeding->id);
+        }
+
+        $conferenceProceeding->update($payload);
+        Site::clearCache();
+
+        return back()->with('portal_success', "Data proceeding {$conferenceProceeding->full_name} diperbarui.");
+    }
+
+    public function approveProceeding(ConferenceProceeding $conferenceProceeding): RedirectResponse
+    {
+        $conferenceProceeding->update(['status' => 'approved', 'is_visible' => true]);
+        Site::clearCache();
+
+        return back()->with('portal_success', "Proceeding {$conferenceProceeding->abbreviation} disetujui dan tampil di /proceedings.");
+    }
+
+    public function rejectProceeding(ConferenceProceeding $conferenceProceeding): RedirectResponse
+    {
+        $conferenceProceeding->update(['status' => 'rejected', 'is_visible' => false]);
+        Site::clearCache();
+
+        return back()->with('portal_success', "Proceeding {$conferenceProceeding->abbreviation} ditolak.");
+    }
+
+    public function toggleProceedingVisibility(ConferenceProceeding $conferenceProceeding): RedirectResponse
+    {
+        $next = ! (bool) $conferenceProceeding->is_visible;
+        $conferenceProceeding->update(['is_visible' => $next]);
+        Site::clearCache();
+
+        return back()->with('portal_success', $next ? "Proceeding {$conferenceProceeding->abbreviation} ditampilkan (Show)." : "Proceeding {$conferenceProceeding->abbreviation} disembunyikan (Hide).");
+    }
+
+    public function destroyProceeding(ConferenceProceeding $conferenceProceeding): RedirectResponse
+    {
+        $name = $conferenceProceeding->full_name;
+        AvatarUpload::delete($conferenceProceeding->cover_path);
+        $conferenceProceeding->delete();
+        Site::clearCache();
+
+        return back()->with('portal_success', "Proceeding {$name} dihapus.");
+    }
+
+    // ---------------------------------------------------------------- News & Gallery (Synced with SitePage /news)
+
+    private function loadNewsSitePage(): SitePage
+    {
+        $page = SitePage::where('path', 'news')->first();
+        if ($page) {
+            return $page;
+        }
+
+        $def = Site::rawContentPages()['news'] ?? ['title' => 'News & Gallery', 'eyebrow' => 'Updates', 'lead' => '', 'blocks' => []];
+
+        return SitePage::create([
+            'path' => 'news',
+            'section_group' => 'Halaman Utama',
+            'title' => $def['title'] ?? 'News & Gallery',
+            'eyebrow' => $def['eyebrow'] ?? 'Updates',
+            'lead' => $def['lead'] ?? '',
+            'blocks' => $def['blocks'] ?? [],
+            'is_customized' => false,
+        ]);
+    }
+
+    private function updateNewsBlockItems(SitePage $page, string $blockType, array $items, int $userId): void
+    {
+        $blocks = is_array($page->blocks) ? $page->blocks : [];
+        $updated = false;
+        foreach ($blocks as $idx => $b) {
+            if (($b['type'] ?? null) === $blockType) {
+                $blocks[$idx]['items'] = array_values($items);
+                $updated = true;
+                break;
+            }
+        }
+        if (! $updated) {
+            $newBlock = $blockType === 'gallery'
+                ? ['type' => 'gallery', 'heading' => 'Photo Gallery', 'items' => array_values($items)]
+                : ['type' => 'news', 'items' => array_values($items)];
+            array_unshift($blocks, $newBlock);
+        }
+
+        $page->update([
+            'blocks' => $blocks,
+            'is_customized' => true,
+            'updated_by' => $userId,
+        ]);
+        SitePage::clearCache();
+    }
+
+    public function storeNewsGallery(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'title' => ['required', 'string', 'max:200'],
+            'caption' => ['required', 'string', 'max:1000'],
+            'date' => ['nullable', 'string', 'max:80'],
+            'image_file' => ['required', 'file', 'mimes:jpg,jpeg,png,webp,svg', 'max:2048'],
+        ]);
+
+        $page = $this->loadNewsSitePage();
+        $items = [];
+        foreach ((array) $page->blocks as $b) {
+            if (($b['type'] ?? null) === 'gallery') {
+                $items = array_values((array) ($b['items'] ?? []));
+                break;
+            }
+        }
+
+        $imagePath = AvatarUpload::storeCmsMedia($request->file('image_file'), 'gallery');
+        array_unshift($items, array_filter([
+            'image' => $imagePath,
+            'title' => $validated['title'],
+            'caption' => $validated['caption'],
+            'date' => trim((string) ($validated['date'] ?? '')) ?: null,
+        ], fn ($v) => $v !== null));
+
+        $this->updateNewsBlockItems($page, 'gallery', $items, $request->user()->id);
+
+        return redirect()->route('portal.admin', ['tab' => 'news', 'sub' => 'gallery'])
+            ->with('portal_success', 'Foto galeri berhasil ditambahkan dan langsung tayang di /news.');
+    }
+
+    public function updateNewsGallery(Request $request, int $index): RedirectResponse
+    {
+        $validated = $request->validate([
+            'title' => ['required', 'string', 'max:200'],
+            'caption' => ['required', 'string', 'max:1000'],
+            'date' => ['nullable', 'string', 'max:80'],
+            'image_file' => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp,svg', 'max:2048'],
+        ]);
+
+        $page = $this->loadNewsSitePage();
+        $items = [];
+        foreach ((array) $page->blocks as $b) {
+            if (($b['type'] ?? null) === 'gallery') {
+                $items = array_values((array) ($b['items'] ?? []));
+                break;
+            }
+        }
+        if (! isset($items[$index])) {
+            return back()->withErrors(['gallery' => 'Foto galeri tidak ditemukan.']);
+        }
+
+        $imagePath = $items[$index]['image'] ?? 'images/gallery/plenary-hall.svg';
+        if ($request->hasFile('image_file')) {
+            AvatarUpload::delete($imagePath);
+            $imagePath = AvatarUpload::storeCmsMedia($request->file('image_file'), 'gallery');
+        }
+
+        $items[$index] = array_filter([
+            'image' => $imagePath,
+            'title' => $validated['title'],
+            'caption' => $validated['caption'],
+            'date' => trim((string) ($validated['date'] ?? '')) ?: null,
+        ], fn ($v) => $v !== null);
+
+        $this->updateNewsBlockItems($page, 'gallery', $items, $request->user()->id);
+
+        return back()->with('portal_success', 'Foto galeri berhasil diperbarui.');
+    }
+
+    public function destroyNewsGallery(Request $request, int $index): RedirectResponse
+    {
+        $page = $this->loadNewsSitePage();
+        $items = [];
+        foreach ((array) $page->blocks as $b) {
+            if (($b['type'] ?? null) === 'gallery') {
+                $items = array_values((array) ($b['items'] ?? []));
+                break;
+            }
+        }
+        if (isset($items[$index])) {
+            AvatarUpload::delete($items[$index]['image'] ?? null);
+            array_splice($items, $index, 1);
+            $this->updateNewsBlockItems($page, 'gallery', $items, $request->user()->id);
+        }
+
+        return back()->with('portal_success', 'Foto galeri dihapus.');
+    }
+
+    public function storeNewsArticle(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'date' => ['required', 'string', 'max:40'],
+            'tag' => ['required', 'string', 'max:80'],
+            'title' => ['required', 'string', 'max:255'],
+            'summary' => ['required', 'string', 'max:1000'],
+            'body' => ['required', 'string', 'max:5000'],
+            'cta' => ['nullable', 'string', 'max:120'],
+            'href' => ['nullable', 'string', 'max:500'],
+        ]);
+
+        $page = $this->loadNewsSitePage();
+        $items = [];
+        foreach ((array) $page->blocks as $b) {
+            if (($b['type'] ?? null) === 'news') {
+                $items = array_values((array) ($b['items'] ?? []));
+                break;
+            }
+        }
+
+        array_unshift($items, array_filter([
+            'date' => $validated['date'],
+            'tag' => $validated['tag'],
+            'title' => $validated['title'],
+            'summary' => $validated['summary'],
+            'body' => $validated['body'],
+            'cta' => trim((string) ($validated['cta'] ?? '')) ?: null,
+            'href' => trim((string) ($validated['href'] ?? '')) ?: null,
+        ], fn ($v) => $v !== null));
+
+        $this->updateNewsBlockItems($page, 'news', $items, $request->user()->id);
+
+        return redirect()->route('portal.admin', ['tab' => 'news', 'sub' => 'articles'])
+            ->with('portal_success', 'Berita baru berhasil ditambahkan dan langsung tayang di /news.');
+    }
+
+    public function updateNewsArticle(Request $request, int $index): RedirectResponse
+    {
+        $validated = $request->validate([
+            'date' => ['required', 'string', 'max:40'],
+            'tag' => ['required', 'string', 'max:80'],
+            'title' => ['required', 'string', 'max:255'],
+            'summary' => ['required', 'string', 'max:1000'],
+            'body' => ['required', 'string', 'max:5000'],
+            'cta' => ['nullable', 'string', 'max:120'],
+            'href' => ['nullable', 'string', 'max:500'],
+        ]);
+
+        $page = $this->loadNewsSitePage();
+        $items = [];
+        foreach ((array) $page->blocks as $b) {
+            if (($b['type'] ?? null) === 'news') {
+                $items = array_values((array) ($b['items'] ?? []));
+                break;
+            }
+        }
+        if (! isset($items[$index])) {
+            return back()->withErrors(['news' => 'Artikel berita tidak ditemukan.']);
+        }
+
+        $items[$index] = array_filter([
+            'date' => $validated['date'],
+            'tag' => $validated['tag'],
+            'title' => $validated['title'],
+            'summary' => $validated['summary'],
+            'body' => $validated['body'],
+            'cta' => trim((string) ($validated['cta'] ?? '')) ?: null,
+            'href' => trim((string) ($validated['href'] ?? '')) ?: null,
+        ], fn ($v) => $v !== null);
+
+        $this->updateNewsBlockItems($page, 'news', $items, $request->user()->id);
+
+        return back()->with('portal_success', 'Berita berhasil diperbarui.');
+    }
+
+    public function destroyNewsArticle(Request $request, int $index): RedirectResponse
+    {
+        $page = $this->loadNewsSitePage();
+        $items = [];
+        foreach ((array) $page->blocks as $b) {
+            if (($b['type'] ?? null) === 'news') {
+                $items = array_values((array) ($b['items'] ?? []));
+                break;
+            }
+        }
+        if (isset($items[$index])) {
+            array_splice($items, $index, 1);
+            $this->updateNewsBlockItems($page, 'news', $items, $request->user()->id);
+        }
+
+        return back()->with('portal_success', 'Berita dihapus.');
+    }
+
     public function destroyAbstract(AbstractSubmission $submission): RedirectResponse
     {
         $code = $submission->code;
@@ -731,11 +1566,49 @@ class AdminDashboardController extends Controller
             'break_between_slots_minutes' => ['required', 'integer', 'min:0', 'max:30'],
         ]);
 
+        $durationChanged = (int) $room->slot_duration_minutes !== (int) $validated['slot_duration_minutes'];
+        $breakChanged = (int) $room->break_between_slots_minutes !== (int) $validated['break_between_slots_minutes'];
+
         $room->update($validated);
+
+        $resynced = 0;
+        if ($durationChanged || $breakChanged) {
+            $duration = (int) $room->slot_duration_minutes;
+            $break = (int) $room->break_between_slots_minutes;
+
+            $byDate = PresentationSchedule::where('conference_room_id', $room->id)
+                ->orderBy('presentation_date')
+                ->orderBy('start_time')
+                ->orderBy('slot_order')
+                ->get()
+                ->groupBy(fn (PresentationSchedule $s) => $s->presentation_date?->format('Y-m-d') ?? 'default');
+
+            foreach ($byDate as $slots) {
+                $first = $slots->first();
+                if (! $first) {
+                    continue;
+                }
+                $cursor = Carbon::parse($first->start_time);
+                $order = 1;
+                foreach ($slots as $slot) {
+                    $start = $cursor->copy();
+                    $end = $start->copy()->addMinutes($duration);
+                    $slot->update([
+                        'start_time' => $start->format('H:i:s'),
+                        'end_time' => $end->format('H:i:s'),
+                        'slot_order' => $order++,
+                    ]);
+                    $cursor = $end->copy()->addMinutes($break);
+                    $resynced++;
+                }
+            }
+        }
+
+        $syncMsg = $resynced > 0 ? " {$resynced} slot jadwal presentasi otomatis disesuaikan." : '';
 
         return redirect()
             ->route('portal.admin', ['tab' => 'jadwal'])
-            ->with('portal_success', "Detail ruangan {$room->name} (termasuk Session Chair) diperbarui.");
+            ->with('portal_success', "Detail ruangan {$room->name} diperbarui.{$syncMsg}");
     }
 
     public function destroyRoom(ConferenceRoom $room): RedirectResponse
@@ -1005,6 +1878,45 @@ class AdminDashboardController extends Controller
             ->with('portal_success', 'Semua pengaturan website dikembalikan ke nilai bawaan.');
     }
 
+    // ---------------------------------------------------------------- Navbar Menu Manager
+
+    public function saveNavbar(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'navbar_json' => ['required', 'string'],
+        ]);
+
+        $decoded = json_decode($validated['navbar_json'], true);
+        if (! is_array($decoded)) {
+            return back()->withErrors(['navbar_json' => 'Struktur menu navbar tidak valid.']);
+        }
+
+        $cleanTree = Site::normalizeMenuNodes($decoded);
+        if ($cleanTree === []) {
+            return back()->withErrors(['navbar_json' => 'Minimal harus ada 1 menu di navbar.']);
+        }
+
+        SiteSetting::setMany([
+            'navbar_menu_json' => json_encode($cleanTree, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
+        ]);
+        Site::clearCache();
+
+        return redirect()
+            ->route('portal.admin', ['tab' => 'navbar'])
+            ->with('portal_success', 'Menu navbar berhasil disimpan dan langsung aktif di website publik.');
+    }
+
+    public function resetNavbar(): RedirectResponse
+    {
+        SiteSetting::where('key', 'navbar_menu_json')->delete();
+        SiteSetting::clearCache();
+        Site::clearCache();
+
+        return redirect()
+            ->route('portal.admin', ['tab' => 'navbar'])
+            ->with('portal_success', 'Menu navbar dikembalikan ke pengaturan bawaan.');
+    }
+
     // ---------------------------------------------------------------- CMS Pages (37 Halaman)
 
     public function syncPages(): RedirectResponse
@@ -1014,6 +1926,20 @@ class AdminDashboardController extends Controller
         return redirect()
             ->route('portal.admin', ['tab' => 'halaman'])
             ->with('portal_success', "Sinkronisasi selesai ({$count} halaman bawaan diperbarui). Halaman yang sudah diedit Admin tetap aman.");
+    }
+
+    public function uploadPageMedia(Request $request): \Illuminate\Http\JsonResponse
+    {
+        $request->validate([
+            'file' => ['required', 'file', 'mimes:jpg,jpeg,png,webp,svg', 'max:2048'],
+        ]);
+
+        $path = AvatarUpload::storeCmsMedia($request->file('file'), 'media');
+
+        return response()->json([
+            'path' => $path,
+            'url' => asset($path),
+        ]);
     }
 
     public function editPage(SitePage $sitePage): View

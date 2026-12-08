@@ -75,6 +75,16 @@
 
             <div class="adm-row-side">
                 <div class="adm-actions">
+                    @if (in_array($enq->enquiry_type, ['partner', 'host', 'co-host'], true) && $enq->status !== \App\Models\PublicEnquiry::STATUS_RESOLVED)
+                        <form method="POST" action="{{ route('portal.admin.enquiries.publish-partner', $enq) }}">
+                            @csrf
+                            <button type="submit" class="ed-btn ed-btn-primary ed-btn-sm">✓ Approve &amp; Publish</button>
+                        </form>
+                        <form method="POST" action="{{ route('portal.admin.enquiries.reject-partner', $enq) }}">
+                            @csrf
+                            <button type="submit" class="ed-btn ed-btn-subtle ed-btn-sm">Tolak</button>
+                        </form>
+                    @endif
                     <details class="adm-action-pop">
                         <summary class="ed-btn ed-btn-ghost ed-btn-sm">Detail</summary>
                         <div class="adm-pop-form adm-detail-pop">

@@ -56,7 +56,7 @@
                         @endforeach
                     </select>
                 </div>
-                <div class="ed-field"><label>Rekan Penulis (Opsional)</label><input name="co_authors"></div>
+                <div class="ed-field"><label>Rekan Penulis (Opsional · pisahkan dengan koma)</label><input name="co_authors" placeholder="Contoh: Putu Mahendra, Sari Dewi"></div>
                 <div class="ed-field">
                     <label>Tugaskan Reviewer (Opsional)</label>
                     <select name="reviewer_id">
@@ -264,7 +264,7 @@
                             </div>
                             <div class="ed-field" style="margin-top: 8px;"><label>Nama Speaker</label><input name="author_name" value="{{ $sub->author_name }}" required></div>
                             <div class="ed-field" style="margin-top: 8px;"><label>Institusi / Afiliasi</label><input name="affiliation" value="{{ $sub->affiliation }}" required></div>
-                            <div class="ed-field" style="margin-top: 8px;"><label>Rekan Penulis</label><input name="co_authors" value="{{ $sub->co_authors }}"></div>
+                            <div class="ed-field" style="margin-top: 8px;"><label>Rekan Penulis (pisahkan dengan koma)</label><input name="co_authors" value="{{ $sub->co_authors }}" placeholder="Contoh: Putu Mahendra, Sari Dewi"></div>
                             <div class="ed-field" style="margin-top: 8px;"><label>WhatsApp</label><input name="phone_whatsapp" value="{{ $sub->phone_whatsapp }}" required></div>
                             <div class="ed-field" style="margin-top: 8px;">
                                 <label>Track</label>

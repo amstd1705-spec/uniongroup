@@ -43,7 +43,11 @@ return [
         'eyebrow' => 'Conference Info',
         'lead' => 'The leadership, organising team, scientific committee, and peer reviewers guiding the academic quality of ICSoLT.',
         'blocks' => [
-            ['type' => 'cards', 'heading' => 'Committee & Reviewer Structure', 'intro' => 'Confirmed committee members and reviewers currently published by the ICSoLT admin.', 'cols' => 1, 'items' => [
+            ['type' => 'prose', 'heading' => 'Conference Committee at ICSoLT 2027', 'paragraphs' => [
+                'The International Conference on Social Sciences, Language, and Tourism (ICSoLT 2027) is guided by an international committee representing academic leadership, social sciences, language and linguistics, tourism and hospitality education, research, professional practice, and conference management.',
+                'The committee provides academic and strategic direction, supports the peer-review process, shapes the conference programme, and strengthens collaboration between academia, industry, policy, and destination communities across the globe.',
+            ]],
+            ['type' => 'cards', 'cols' => 1, 'items' => [
                 [
                     'title' => 'Steering Committee',
                     'tag' => 'Governance & Leadership',
@@ -65,14 +69,10 @@ return [
                     'text' => 'Scientific peer reviewers and session chairs across all four research tracks who evaluate submitted abstracts and chair parallel sessions.',
                 ],
             ]],
-            ['type' => 'prose', 'heading' => 'How the committee works', 'paragraphs' => [
-                'ICSoLT is guided by an international committee of researchers, educators and practitioners across social sciences, language and linguistics, tourism and hospitality, and interdisciplinary perspectives.',
-                'Steering, Organising, and Scientific committees oversee governance, venue operations, and academic direction, while the dedicated Reviewer panel evaluates submitted abstracts and chairs parallel sessions.',
-            ]],
             ['type' => 'links', 'heading' => 'Get involved', 'items' => [
                 ['label' => 'Join as Committee', 'href' => '/join/committee'],
                 ['label' => 'Join as Reviewer', 'href' => '/join/reviewer'],
-                ['label' => 'Join as Partner', 'href' => '/join/partner'],
+                ['label' => 'Join as Partner', 'href' => '/join/partner/co-host'],
             ]],
         ],
     ],

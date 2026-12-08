@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Portal;
 use App\Http\Controllers\Controller;
 use App\Models\AbstractReview;
 use App\Models\AbstractSubmission;
+use App\Models\CommitteeMember;
 use App\Models\ConferenceRoom;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -21,8 +22,23 @@ class ReviewerDashboardController extends Controller
         $search = trim((string) $request->query('q', ''));
         $selectedId = (int) $request->query('paper', 0);
 
-        $allAssigned = AbstractSubmission::query()
-            ->where('reviewer_id', $user->id)
+        $reviewerTrack = CommitteeMember::query()
+            ->where(function ($q) use ($user) {
+                $q->where('user_id', $user->id)
+                    ->orWhere('email', $user->email);
+            })
+            ->whereNotNull('track')
+            ->where('track', '!=', '')
+            ->value('track');
+
+        $allAssignedQuery = AbstractSubmission::query()
+            ->where('reviewer_id', $user->id);
+
+        if ($reviewerTrack) {
+            $allAssignedQuery->where('track', $reviewerTrack);
+        }
+
+        $allAssigned = $allAssignedQuery
             ->with([
                 'reviews' => fn ($query) => $query->where('reviewer_id', $user->id),
                 'presentationSchedule.room',
@@ -92,6 +108,7 @@ class ReviewerDashboardController extends Controller
 
         return view('portal.reviewer.index', [
             'user' => $user,
+            'reviewerTrack' => $reviewerTrack,
             'viewMode' => $viewMode,
             'papers' => $filtered,
             'activePaper' => $activePaper,
@@ -117,6 +134,16 @@ class ReviewerDashboardController extends Controller
         $user = $request->user();
 
         abort_unless((int) $submission->reviewer_id === (int) $user->id, 403);
+
+        $reviewerTrack = CommitteeMember::query()
+            ->where(function ($q) use ($user) {
+                $q->where('user_id', $user->id)
+                    ->orWhere('email', $user->email);
+            })
+            ->whereNotNull('track')
+            ->where('track', '!=', '')
+            ->value('track');
+        abort_if($reviewerTrack && $submission->track !== $reviewerTrack, 403, 'Naskah ini berada di luar jalur riset Anda.');
 
         $validated = $request->validate([
             'originality_score' => ['required', 'integer', 'between:1,5'],

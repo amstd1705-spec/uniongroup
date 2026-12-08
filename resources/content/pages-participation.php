@@ -450,63 +450,65 @@ return [
     // ---------------------------------------------------------------- Host & Co-Host
     'host-and-co-host' => [
         'title' => 'Host and Co-Host',
-        'eyebrow' => 'Host and Co-Host',
-        'lead' => 'Meet the institutions collaborating as Host, Co-Host, and Academic Partners for ICSoLT 2027, or register your institution to partner with us.',
+        'eyebrow' => 'Our Official Partners',
+        'lead' => 'Meet our Host, Co-Host, and Academic Partners collaborating to advance interdisciplinary dialogue across social sciences, language, and tourism.',
         'blocks' => [
-            ['type' => 'partners', 'heading' => 'Host, Co-Host & Academic Partners', 'intro' => 'Institutions working together to host and support ICSoLT 2027.', 'groups' => [
+            ['type' => 'prose', 'heading' => 'Our Official Partners – ICSoLT 2027', 'paragraphs' => [
+                'The strength of the International Conference on Social Sciences, Language, and Tourism (ICSoLT) 2027 is built on purposeful collaboration with institutions and organisations committed to advancing interdisciplinary research, education, professional practice, destination stewardship, and responsible innovation.',
+                'Universities, research centres, professional associations, cultural organisations, and responsible academic partners contribute to scholarly exchange, broaden international participation, and create collaborations that continue beyond the conference.',
+            ]],
+            ['type' => 'checklist', 'heading' => 'Why Partner with ICSoLT?', 'items' => [
+                'Enhance institutional visibility among an international social sciences, language, and tourism community',
+                'Support research exchange, professional learning, and cross-sector dialogue',
+                'Connect faculty, students, practitioners, and policymakers with global networks',
+                'Develop long-term collaboration in research, education, events, mobility, and knowledge exchange',
+                'Contribute to a responsible and inclusive international conference experience',
+            ]],
+            ['type' => 'partners', 'groups' => [
                 [
-                    'kicker' => 'Host Institution',
-                    'title' => 'Conference Host',
-                    'description' => 'Anchors local conference coordination, hospitality operations, and academic stewardship in Bali.',
+                    'title' => 'Host',
+                    'layout' => 'featured',
                     'items' => [
-                        ['name' => 'ICSoLT Indonesia Secretariat', 'role' => 'Official Conference Host', 'location' => 'Bali, Indonesia', 'logo' => 'images/icsolt-emblem.png', 'summary' => 'Leads overall event governance, Nusa Dua venue coordination, and international delegate relations.'],
+                        [
+                            'role' => 'Host Institution',
+                            'name' => 'ICSoLT Indonesia Secretariat',
+                            'location' => 'Bali, Indonesia',
+                            'logo' => 'images/partners/host-institution.svg',
+                            'cta_label' => 'Contact Secretariat',
+                            'cta_href' => '#partner-form',
+                        ],
                     ],
                 ],
                 [
-                    'kicker' => 'Co-Host Institutions',
-                    'title' => 'Conference Co-Host',
-                    'description' => 'Universities and faculties contributing to scientific programme development, thematic sessions, and delegate participation.',
+                    'title' => 'Co-Host',
+                    'layout' => 'featured',
                     'items' => [
-                        ['name' => 'Co-Host Universities & Faculties', 'role' => 'Institutional Co-Host Partner', 'location' => 'Indonesia & International', 'logo' => 'images/partners/cohost-institution.svg', 'summary' => 'Co-organises thematic panels, nominates scientific committee members, and supports faculty and student participation.'],
+                        [
+                            'role' => 'Co-Hosting Partner',
+                            'name' => 'Institut Pariwisata dan Bisnis Internasional (IPBI)',
+                            'location' => 'Bali, Indonesia',
+                            'logo' => 'images/partners/cohost-institution.svg',
+                            'cta_label' => 'Apply as Co-Host',
+                            'cta_href' => '/join/partner/co-host',
+                        ],
                     ],
                 ],
                 [
-                    'kicker' => 'Academic Partners',
-                    'title' => 'Academic & Research Partners',
-                    'description' => 'Research centres, scholarly networks, and journal communities expanding interdisciplinary outreach.',
+                    'title' => 'Academic Partners',
+                    'layout' => 'grid',
                     'items' => [
-                        ['name' => 'International Academic Partner Network', 'role' => 'Academic Partner', 'location' => 'Across the Globe', 'logo' => 'images/partners/academic-partner.svg', 'summary' => 'Promotes the call for papers, supports publication clinics, and connects scholars across the four tracks.'],
+                        [
+                            'role' => 'Academic Partner',
+                            'name' => 'International Social Sciences Network',
+                            'location' => 'Asia-Pacific',
+                            'logo' => 'images/partners/academic-partner.svg',
+                            'cta_label' => 'Contact Coordinator',
+                            'cta_href' => '#partner-form',
+                        ],
                     ],
                 ],
             ]],
-            ['type' => 'cards', 'heading' => 'Two ways to lead', 'cols' => 2, 'items' => [
-                ['title' => 'Host institution', 'text' => 'The host provides the venue and local organisation for an edition of ICSoLT, working with the steering committee on programme, logistics and welcome of participants.', 'tag' => 'Hosting'],
-                ['title' => 'Co-host & Academic Partner', 'text' => 'Co-hosts and academic partners collaborate by nominating scientific committee members, developing sessions, and encouraging faculty and student participation.', 'tag' => 'Co-hosting'],
-            ]],
-            ['type' => 'checklist', 'heading' => 'Typical responsibilities', 'items' => [
-                'Nominating members of the scientific and organising committees.',
-                'Helping promote the call for papers within your institution and network.',
-                'Developing or chairing a thematic session or panel.',
-                'Supporting participants, including students and early-career researchers.',
-                'Providing facilities or services agreed with the organising committee.',
-            ]],
-            ['type' => 'checklist', 'heading' => 'What hosts and co-hosts gain', 'items' => [
-                'Institutional visibility before an international academic audience.',
-                'A role in shaping the academic agenda of the conference.',
-                'New research collaborations and visiting-scholar contacts.',
-                'Recognition in conference materials and at the opening and closing sessions.',
-            ]],
-            ['type' => 'steps', 'heading' => 'How to get started', 'items' => [
-                ['title' => 'Submit your partnership form', 'text' => 'Select Host, Co-Host, or Academic Partner below and upload your institutional logo or photo.'],
-                ['title' => 'Review by admin', 'text' => 'Our admin and organising committee discuss roles and expectations with your institution.'],
-                ['title' => 'Confirm & publish', 'text' => 'Roles, responsibilities, and logo recognition are confirmed and published by our team.'],
-            ]],
-            ['type' => 'links', 'items' => [
-                ['label' => 'Registration for Partner', 'href' => '/join/partner'],
-                ['label' => 'Sponsor registration', 'href' => '/join/sponsor/sponsor-registration'],
-                ['label' => 'Contact the secretariat', 'href' => '/contact'],
-            ]],
-            ['type' => 'form', 'enquiry_type' => 'host', 'heading' => 'Registration for Host, Co-Host & Academic Partner', 'intro' => 'Select Host, Co-Host, or Academic Partner, upload your institution logo or photo, and tell our team how you would like to collaborate.'],
+            ['type' => 'form', 'enquiry_type' => 'host', 'id' => 'partner-form', 'heading' => 'Registration for Host, Co-Host & Academic Partner', 'intro' => 'Select Host, Co-Host, or Academic Partner, upload your institution logo, and share how your institution would like to collaborate.'],
         ],
     ],
 ];

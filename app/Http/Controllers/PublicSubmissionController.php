@@ -8,6 +8,7 @@ use App\Models\PublicEnquiry;
 use App\Models\SiteSetting;
 use App\Models\User;
 use App\Support\AvatarUpload;
+use App\Support\ConferenceMailer;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
@@ -37,7 +38,7 @@ class PublicSubmissionController extends Controller
             'title' => ['required', 'string', 'max:200'],
             'abstract' => ['required', 'string', 'min:80', 'max:3500'],
             'format' => ['required', 'string', 'max:80'],
-            'coauthors' => ['nullable', 'string', 'max:255'],
+            'coauthors' => ['nullable', 'string', 'max:1000'],
         ]);
 
         $trackMap = [
@@ -78,7 +79,7 @@ class PublicSubmissionController extends Controller
             'author_email' => $submittedEmail,
             'phone_whatsapp' => $validated['phone'],
             'affiliation' => $validated['affiliation'],
-            'co_authors' => $validated['coauthors'] ?? null,
+            'co_authors' => AbstractSubmission::normalizeCoAuthors($validated['coauthors'] ?? null),
             'track' => $track,
             'title' => $validated['title'],
             'abstract_text' => $validated['abstract'],
@@ -108,6 +109,28 @@ class PublicSubmissionController extends Controller
         $accountHint = $createdNewUser
             ? " Akun Portal Peserta dibuat otomatis ({$user->email} · password default: password)."
             : " Pantau status review melalui Portal Peserta ({$user->email}).";
+
+        ConferenceMailer::sendSafe(
+            recipientEmail: $submittedEmail,
+            subject: "ICSoLT 2027 · Abstract Received ({$submission->code})",
+            kicker: 'Abstract Submission',
+            heading: 'Abstract Submission Confirmation',
+            greeting: 'Dear ' . $validated['author_name'] . ',',
+            paragraphs: [
+                'Thank you for submitting your abstract to ICSoLT 2027. Your manuscript has been recorded and forwarded for peer review.',
+                $createdNewUser
+                    ? "Your Participant Portal account is now active ({$user->email} · default password: password). You may sign in anytime to track review status and payment."
+                    : "You may track your review progress anytime via the Participant Portal ({$user->email}).",
+            ],
+            details: [
+                'Submission Code' => $submission->code,
+                'Title' => $submission->title,
+                'Track' => $submission->track,
+                'Institution' => $submission->affiliation,
+            ],
+            actionLabel: 'Open Participant Portal',
+            actionUrl: url('/login'),
+        );
 
         return back()->with(
             'abstract_success',
@@ -168,6 +191,26 @@ class PublicSubmissionController extends Controller
         $accountHint = $createdNewUser
             ? " Akun Portal Peserta otomatis aktif ({$user->email} · password default: password)."
             : " Masuk ke Portal Peserta ({$user->email}) untuk unggah konfirmasi transfer.";
+
+        ConferenceMailer::sendSafe(
+            recipientEmail: $submittedEmail,
+            subject: "ICSoLT 2027 · Registration Invoice ({$invoice->invoice_number})",
+            kicker: 'Conference Registration',
+            heading: 'Registration & Invoice Confirmation',
+            greeting: 'Dear ' . $validated['payer_name'] . ',',
+            paragraphs: [
+                'Thank you for completing your ICSoLT 2027 registration. Please find your invoice details below.',
+                'Sign in to the Participant Portal to upload your payment confirmation for Finance verification.',
+            ],
+            details: [
+                'Invoice Number' => $invoice->invoice_number,
+                'Total Transfer (IDR)' => $invoice->formattedTotalIdr(),
+                'Unique Code' => $invoice->formattedUniqueCode(),
+                'Portal Email' => $user->email,
+            ],
+            actionLabel: 'Sign In to Participant Portal',
+            actionUrl: url('/login'),
+        );
 
         return back()->with(
             'registration_success',
@@ -276,7 +319,7 @@ class PublicSubmissionController extends Controller
             'talk_title' => $validated['talk_title'] ?? null,
         ]);
 
-        PublicEnquiry::create([
+        $enquiry = PublicEnquiry::create([
             'enquiry_type' => $type,
             'name' => $validated['name'],
             'email' => $validated['email'],
@@ -288,6 +331,37 @@ class PublicSubmissionController extends Controller
             'metadata' => ! empty($metadata) ? $metadata : null,
             'status' => PublicEnquiry::STATUS_NEW,
         ]);
+
+        $enqDetails = array_filter([
+            'Category' => $enquiry->typeLabel(),
+            'Name' => $enquiry->name,
+            'Institution' => $enquiry->organisation,
+            'Subject' => $enquiry->subject,
+            'Phone / WhatsApp' => $enquiry->phone,
+        ]);
+
+        ConferenceMailer::sendSafe(
+            recipientEmail: $enquiry->email,
+            subject: "ICSoLT 2027 · Confirmation: {$subject}",
+            kicker: $enquiry->typeLabel(),
+            heading: 'Submission Received',
+            greeting: 'Dear ' . $enquiry->name . ',',
+            paragraphs: [
+                'Thank you for contacting and registering with ICSoLT 2027. Our team has received your submission and will review it promptly.',
+            ],
+            details: $enqDetails,
+            footnote: 'ICSoLT 2027 Secretariat · Bali, Indonesia',
+        );
+
+        ConferenceMailer::notifySecretariat(
+            subject: "[ICSoLT] New {$enquiry->typeLabel()}: {$enquiry->name}",
+            kicker: 'Public Form Submission',
+            heading: $enquiry->typeLabel(),
+            paragraphs: [$enquiry->message],
+            details: $enqDetails + ['Email' => $enquiry->email],
+            actionLabel: 'Review in Admin Portal',
+            actionUrl: url('/portal/admin?tab=pesan'),
+        );
 
         return back()->with(
             'public_success',

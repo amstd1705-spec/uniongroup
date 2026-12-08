@@ -43,6 +43,16 @@ class AbstractSubmission extends Model
         'virtual_live' => 'Presentasi Daring Langsung',
     ];
 
+    public static function normalizeCoAuthors(?string $raw): ?string
+    {
+        $parts = array_values(array_filter(
+            array_map('trim', explode(',', (string) $raw)),
+            fn (string $name): bool => $name !== ''
+        ));
+
+        return $parts === [] ? null : implode(', ', $parts);
+    }
+
     protected $fillable = [
         'code',
         'user_id',

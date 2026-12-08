@@ -146,6 +146,31 @@
             });
         });
 
+        // Auto-open dropdown menu via URL parameter, e.g. /?menu=join-conference or /?menu=conference-info
+        const menuParam = new URLSearchParams(window.location.search).get("menu");
+        if (menuParam) {
+            const targetSlug = menuParam.trim().toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+            const triggers = Array.from(navigation.querySelectorAll(".nav-trigger"));
+            const match = triggers.find((tr) => {
+                const labelSlug = (tr.textContent || "").trim().toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+                return labelSlug === targetSlug || labelSlug.includes(targetSlug);
+            });
+            if (match) {
+                if (isMobileNav()) {
+                    menuToggle.setAttribute("aria-expanded", "true");
+                    navigation.classList.add("is-open");
+                }
+                let cur = match.parentElement;
+                while (cur && cur.classList && cur.classList.contains("nav-item")) {
+                    if (cur.classList.contains("has-sub")) {
+                        cur.classList.add("is-open");
+                        cur.querySelector(":scope > .nav-trigger")?.setAttribute("aria-expanded", "true");
+                    }
+                    cur = cur.parentElement?.closest(".nav-item");
+                }
+            }
+        }
+
         document.addEventListener("click", (event) => {
             if (!navigation.contains(event.target)) closeAllSubmenus();
         });

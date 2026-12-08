@@ -3,7 +3,7 @@
 @section('title', 'Meja Penilaian Reviewer · ' . \App\Models\SiteSetting::getValue('site_short_name', 'ICSoLT 2027'))
 @section('role_workspace', 'Ruang Reviewer')
 @section('page_title', $viewMode === 'schedule' ? 'Jadwal Ruangan Paralel' : 'Meja Penilaian Naskah')
-@section('page_subtitle', $viewMode === 'schedule' ? 'Daftar alokasi ruangan dan slot waktu presentasi speaker.' : 'Evaluasi naskah abstrak dan kirim rekomendasi editorial ke Super Admin.')
+@section('page_subtitle', $viewMode === 'schedule' ? 'Daftar alokasi ruangan dan slot waktu presentasi speaker.' : (! empty($reviewerTrack) ? 'Khusus Jalur Riset Anda: ' . $reviewerTrack : 'Evaluasi naskah abstrak dan kirim rekomendasi editorial ke Super Admin.'))
 
 @section('sidebar_nav')
     <p class="ed-nav-group">Penilaian Naskah</p>

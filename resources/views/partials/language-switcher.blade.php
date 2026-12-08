@@ -7,7 +7,7 @@
     $activeLanguage = $languages[$currentLocale];
     $redirectPath = request()->getRequestUri();
 @endphp
-<div class="lang-switcher" data-lang-switcher>
+<div class="lang-switcher notranslate" data-lang-switcher>
     <button
         type="button"
         class="lang-trigger"

@@ -60,7 +60,62 @@
     <script>
         window.ICSOLT_I18N = @json($jsI18n);
     </script>
-    <script src="{{ asset('js/icsolt.js') }}" defer></script>
+    <script src="{{ asset('js/icsolt.js') }}?v={{ filemtime(public_path('js/icsolt.js')) }}" defer></script>
+    <div id="google_translate_element" style="display:none;" aria-hidden="true"></div>
+    <style>
+        .goog-te-banner-frame.skiptranslate,
+        .goog-te-gadget-icon,
+        #goog-gt-tt,
+        .goog-te-balloon-frame,
+        iframe.skiptranslate { display: none !important; }
+        body { top: 0 !important; position: static !important; }
+    </style>
+    @php
+        $gtMap = [
+            'id' => 'id',
+            'zh' => 'zh-CN',
+            'ja' => 'ja',
+            'ko' => 'ko',
+            'ar' => 'ar',
+            'fr' => 'fr',
+            'es' => 'es',
+            'de' => 'de',
+        ];
+        $gtTarget = $gtMap[$locale] ?? null;
+    @endphp
+    <script>
+        (function () {
+            const target = @json($gtTarget);
+            const clearGoogTrans = () => {
+                document.cookie = 'googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;';
+                if (location.hostname) {
+                    document.cookie = 'googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/; domain=' + location.hostname + ';';
+                }
+            };
+            if (!target) {
+                clearGoogTrans();
+                return;
+            }
+            const val = '/en/' + target;
+            document.cookie = 'googtrans=' + val + '; path=/;';
+            if (location.hostname) {
+                document.cookie = 'googtrans=' + val + '; path=/; domain=' + location.hostname + ';';
+            }
+            window.icsoltGoogleTranslateInit = function () {
+                if (!window.google || !window.google.translate) return;
+                new window.google.translate.TranslateElement({
+                    pageLanguage: 'en',
+                    includedLanguages: 'id,zh-CN,ja,ko,ar,fr,es,de',
+                    autoDisplay: false
+                }, 'google_translate_element');
+            };
+            const s = document.createElement('script');
+            s.src = 'https://translate.google.com/translate_a/element.js?cb=icsoltGoogleTranslateInit';
+            s.async = true;
+            s.onerror = function () {};
+            document.head.appendChild(s);
+        })();
+    </script>
     @stack('scripts')
 </body>
 </html>

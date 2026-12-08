@@ -142,6 +142,45 @@ class PageBlockCodec
                     'id' => $block['id'] ?? '',
                     'heading' => $block['heading'] ?? '',
                     'intro' => $block['intro'] ?? '',
+                    'default_partner_role' => $block['default_partner_role'] ?? '',
+                ],
+                'partners' => [
+                    'heading' => $block['heading'] ?? '',
+                    'intro' => $block['intro'] ?? '',
+                    'groups' => array_map(fn (array $g): array => [
+                        'kicker' => $g['kicker'] ?? '',
+                        'title' => $g['title'] ?? '',
+                        'layout' => $g['layout'] ?? 'grid',
+                        'description' => $g['description'] ?? '',
+                        'items' => array_map(fn (array $it): array => [
+                            'name' => $it['name'] ?? '',
+                            'role' => $it['role'] ?? '',
+                            'location' => $it['location'] ?? '',
+                            'logo' => $it['logo'] ?? '',
+                            'summary' => $it['summary'] ?? '',
+                            'cta_label' => $it['cta_label'] ?? '',
+                            'cta_href' => $it['cta_href'] ?? '',
+                        ], (array) ($g['items'] ?? [])),
+                    ], (array) ($block['groups'] ?? [])),
+                ],
+                'gallery' => [
+                    'heading' => $block['heading'] ?? '',
+                    'intro' => $block['intro'] ?? '',
+                    'items' => array_map(fn (array $p): array => [
+                        'image' => $p['image'] ?? '',
+                        'title' => $p['title'] ?? '',
+                        'caption' => $p['caption'] ?? '',
+                        'date' => $p['date'] ?? '',
+                    ], (array) ($block['items'] ?? [])),
+                ],
+                'cta_banner' => [
+                    'kicker' => $block['kicker'] ?? '',
+                    'heading' => $block['heading'] ?? '',
+                    'text' => $block['text'] ?? '',
+                    'primary_label' => $block['primary']['label'] ?? '',
+                    'primary_href' => $block['primary']['href'] ?? '',
+                    'secondary_label' => $block['secondary']['label'] ?? '',
+                    'secondary_href' => $block['secondary']['href'] ?? '',
                 ],
                 default => $block,
             };
@@ -323,6 +362,58 @@ class PageBlockCodec
                     'id' => self::nullIfBlank($d['id'] ?? null),
                     'heading' => trim((string) ($d['heading'] ?? '')),
                     'intro' => self::nullIfBlank($d['intro'] ?? null),
+                    'default_partner_role' => self::nullIfBlank($d['default_partner_role'] ?? null),
+                ]),
+                'partners' => self::cleanBlock([
+                    'type' => 'partners',
+                    'heading' => self::nullIfBlank($d['heading'] ?? null),
+                    'intro' => self::nullIfBlank($d['intro'] ?? null),
+                    'groups' => array_values(array_map(fn (array $g): array => self::cleanBlock([
+                        'kicker' => self::nullIfBlank($g['kicker'] ?? null),
+                        'title' => trim((string) ($g['title'] ?? '')),
+                        'layout' => ($g['layout'] ?? 'grid') === 'featured' ? 'featured' : null,
+                        'description' => self::nullIfBlank($g['description'] ?? null),
+                        'items' => array_values(array_filter(
+                            array_map(fn (array $it): array => self::cleanBlock([
+                                'name' => trim((string) ($it['name'] ?? '')),
+                                'role' => self::nullIfBlank($it['role'] ?? null),
+                                'location' => self::nullIfBlank($it['location'] ?? null),
+                                'logo' => trim((string) ($it['logo'] ?? '')) ?: 'images/icsolt-emblem.png',
+                                'summary' => self::nullIfBlank($it['summary'] ?? null),
+                                'cta_label' => self::nullIfBlank($it['cta_label'] ?? null),
+                                'cta_href' => self::nullIfBlank($it['cta_href'] ?? null),
+                            ]), (array) ($g['items'] ?? [])),
+                            fn (array $it): bool => $it['name'] !== ''
+                        )),
+                    ]), (array) ($d['groups'] ?? []))),
+                ]),
+                'gallery' => self::cleanBlock([
+                    'type' => 'gallery',
+                    'heading' => self::nullIfBlank($d['heading'] ?? null),
+                    'intro' => self::nullIfBlank($d['intro'] ?? null),
+                    'items' => array_values(array_filter(
+                        array_map(fn (array $p): array => self::cleanBlock([
+                            'image' => trim((string) ($p['image'] ?? '')),
+                            'title' => self::nullIfBlank($p['title'] ?? null),
+                            'caption' => self::nullIfBlank($p['caption'] ?? null),
+                            'date' => self::nullIfBlank($p['date'] ?? null),
+                        ]), (array) ($d['items'] ?? [])),
+                        fn (array $p): bool => $p['image'] !== ''
+                    )),
+                ]),
+                'cta_banner' => self::cleanBlock([
+                    'type' => 'cta_banner',
+                    'kicker' => self::nullIfBlank($d['kicker'] ?? null),
+                    'heading' => self::nullIfBlank($d['heading'] ?? null),
+                    'text' => self::nullIfBlank($d['text'] ?? null),
+                    'primary' => filled($d['primary_label'] ?? null) && filled($d['primary_href'] ?? null) ? [
+                        'label' => trim((string) $d['primary_label']),
+                        'href' => trim((string) $d['primary_href']),
+                    ] : null,
+                    'secondary' => filled($d['secondary_label'] ?? null) && filled($d['secondary_href'] ?? null) ? [
+                        'label' => trim((string) $d['secondary_label']),
+                        'href' => trim((string) $d['secondary_href']),
+                    ] : null,
                 ]),
                 default => array_merge(['type' => $type], $d),
             };

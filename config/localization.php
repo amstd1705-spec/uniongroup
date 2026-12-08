@@ -1,7 +1,7 @@
 <?php
 
 return [
-    'default' => 'id',
+    'default' => 'en',
 
     'cookie' => 'icsolt_locale',
 

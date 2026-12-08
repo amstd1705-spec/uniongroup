@@ -110,6 +110,7 @@ class SiteSetting extends Model
             'registration_page_heading' => 'Choose how you would like to take part',
             'registration_page_lead' => 'Review the indicative planning categories below. Final registration fees, inclusions, payment methods and terms have not been announced.',
             'registration_notice_text' => 'Registration is not open. Do not send payment or personal information through this preview website.',
+            'navbar_menu_json' => '',
         ];
     }
 
@@ -143,7 +144,7 @@ class SiteSetting extends Model
 
         $merged = $defaults;
         foreach ($stored as $key => $val) {
-            if ($val !== '' || in_array($key, ['utility_bar_text', 'instagram_url', 'linkedin_url', 'youtube_url'], true)) {
+            if ($val !== '' || in_array($key, ['utility_bar_text', 'instagram_url', 'linkedin_url', 'youtube_url', 'navbar_menu_json'], true)) {
                 $merged[$key] = $val;
             }
         }

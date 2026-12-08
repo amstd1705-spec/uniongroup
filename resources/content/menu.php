@@ -62,7 +62,7 @@ return [
     ]],
 
     ['label' => 'Host and Co-Host', 'path' => 'host-and-co-host'],
-    ['label' => 'Journal', 'path' => 'journal'],
-    ['label' => 'Proceedings', 'path' => 'proceedings'],
+    ['label' => 'Journals', 'path' => 'journal'],
+    ['label' => 'Proceeding', 'path' => 'proceedings'],
     ['label' => 'Contact', 'path' => 'contact'],
 ];
