@@ -49,11 +49,11 @@
     @php
         $jsI18n = [
             'countdownUnavailable' => __('The abstract deadline countdown is unavailable.'),
-            'countdownExpired' => __('The proposed abstract submission deadline has passed.'),
+            'countdownExpired' => __('The abstract submission deadline has passed.'),
             'word' => __('word'),
             'words' => __('words'),
             'formInvalid' => __('Please review the highlighted fields and complete the form requirements.'),
-            'abstractWordRange' => __('The proposed abstract must contain 150–250 words. This draft contains :count words.'),
+            'abstractWordRange' => __('The abstract must contain 150–250 words. This draft contains :count words.'),
             'formPreviewSuccess' => __('Preview validated in this browser only. Nothing has been sent or stored.'),
         ];
     @endphp

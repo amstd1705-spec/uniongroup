@@ -466,6 +466,7 @@ class AdminDashboardController extends Controller
     {
         $validated = $request->validate([
             'user_id' => ['nullable', 'exists:users,id'],
+            'academic_title' => ['nullable', 'string', 'max:80'],
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'email', 'max:255'],
             'phone' => ['nullable', 'string', 'max:40'],
@@ -473,6 +474,7 @@ class AdminDashboardController extends Controller
             'division' => ['required', 'string', 'max:120'],
             'role_title' => ['required', 'string', 'max:160'],
             'track' => ['nullable', 'string', 'max:255'],
+            'profile_link' => ['nullable', 'url', 'max:500'],
             'bio' => ['nullable', 'string', 'max:2000'],
             'photo' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
             'is_visible' => ['nullable', 'boolean'],
@@ -512,6 +514,7 @@ class AdminDashboardController extends Controller
 
         $member = CommitteeMember::create([
             'user_id' => $userId,
+            'academic_title' => trim((string) ($validated['academic_title'] ?? '')) ?: null,
             'name' => $validated['name'],
             'email' => $validated['email'],
             'phone' => $validated['phone'] ?? null,
@@ -519,6 +522,7 @@ class AdminDashboardController extends Controller
             'division' => $validated['division'],
             'role_title' => $validated['role_title'],
             'track' => $validated['track'] ?? null,
+            'profile_link' => trim((string) ($validated['profile_link'] ?? '')) ?: null,
             'bio' => $validated['bio'] ?? null,
             'photo' => $photoPath,
             'status' => CommitteeMember::STATUS_APPROVED,
@@ -543,6 +547,7 @@ class AdminDashboardController extends Controller
     public function updateCommittee(Request $request, CommitteeMember $committeeMember): RedirectResponse
     {
         $validated = $request->validate([
+            'academic_title' => ['nullable', 'string', 'max:80'],
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'email', 'max:255'],
             'phone' => ['nullable', 'string', 'max:40'],
@@ -550,11 +555,14 @@ class AdminDashboardController extends Controller
             'division' => ['required', 'string', 'max:120'],
             'role_title' => ['required', 'string', 'max:160'],
             'track' => ['nullable', 'string', 'max:255'],
+            'profile_link' => ['nullable', 'url', 'max:500'],
             'bio' => ['nullable', 'string', 'max:2000'],
             'photo' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
         ]);
 
         $payload = collect($validated)->except('photo')->all();
+        $payload['academic_title'] = trim((string) ($payload['academic_title'] ?? '')) ?: null;
+        $payload['profile_link'] = trim((string) ($payload['profile_link'] ?? '')) ?: null;
 
         if ($request->hasFile('photo')) {
             AvatarUpload::delete($committeeMember->photo);
@@ -576,15 +584,20 @@ class AdminDashboardController extends Controller
     public function approveCommittee(Request $request, CommitteeMember $committeeMember): RedirectResponse
     {
         if ($committeeMember->isReviewerRole()) {
+            $uploadedPhoto = str_starts_with((string) $committeeMember->photo, 'uploads/') ? $committeeMember->photo : null;
             $user = User::firstOrCreate(
                 ['email' => strtolower(trim($committeeMember->email))],
                 [
                     'name' => $committeeMember->name,
                     'role' => User::ROLE_REVIEWER,
+                    'profile_photo' => $uploadedPhoto,
                     'password' => Hash::make('password'),
                     'email_verified_at' => now(),
                 ]
             );
+            if ($uploadedPhoto && ! $user->profile_photo) {
+                $user->update(['profile_photo' => $uploadedPhoto]);
+            }
 
             $committeeMember->update([
                 'user_id' => $user->id,

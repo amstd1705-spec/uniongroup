@@ -21,25 +21,34 @@ class CommitteeMember extends Model
     ];
 
     public const COMMITTEE_DIVISIONS = [
-        'Organising Committee (Operations & Hospitality)' => 'Organising Committee (Operations & Hospitality)',
-        'Advisory / Steering Contributor' => 'Advisory / Steering Contributor',
+        'Conference Chair' => 'Conference Chair',
+        'Co-Chair' => 'Co-Chair',
+        'Advisory' => 'Advisory',
+        'Steering Committee' => 'Steering Committee',
+        'Organising Committee' => 'Organising Committee',
+        'Scientific Committee' => 'Scientific Committee',
     ];
 
     public const REVIEWER_DIVISIONS = [
-        'Scientific Committee / Peer Reviewer' => 'Scientific Committee / Peer Reviewer',
-        'Session Chair / Moderator' => 'Session Chair / Moderator',
+        'Reviewer' => 'Reviewer',
+        'Session Chair' => 'Session Chair',
     ];
 
     public const DIVISIONS = [
-        'Organising Committee (Operations & Hospitality)' => 'Organising Committee (Operations & Hospitality)',
-        'Advisory / Steering Contributor' => 'Advisory / Steering Contributor',
-        'Scientific Committee / Peer Reviewer' => 'Scientific Committee / Peer Reviewer',
-        'Session Chair / Moderator' => 'Session Chair / Moderator',
+        'Conference Chair' => 'Conference Chair',
+        'Co-Chair' => 'Co-Chair',
+        'Advisory' => 'Advisory',
+        'Steering Committee' => 'Steering Committee',
+        'Organising Committee' => 'Organising Committee',
+        'Scientific Committee' => 'Scientific Committee',
+        'Reviewer' => 'Reviewer',
+        'Session Chair' => 'Session Chair',
     ];
 
     protected $fillable = [
         'user_id',
         'name',
+        'academic_title',
         'email',
         'phone',
         'affiliation',
@@ -47,6 +56,7 @@ class CommitteeMember extends Model
         'role_title',
         'track',
         'bio',
+        'profile_link',
         'photo',
         'status',
         'is_visible',
@@ -77,12 +87,26 @@ class CommitteeMember extends Model
         return self::STATUSES[$this->status] ?? ucfirst((string) $this->status);
     }
 
+    public function displayName(): string
+    {
+        $title = trim((string) $this->academic_title);
+        $name = trim((string) $this->name);
+        if ($title === '') {
+            return $name;
+        }
+        if (str_starts_with(strtolower($name), strtolower($title))) {
+            return $name;
+        }
+
+        return $title . ' ' . $name;
+    }
+
     public function isReviewerRole(): bool
     {
-        $div = strtolower((string) $this->division);
+        $div = strtolower(trim((string) $this->division));
 
-        return str_contains($div, 'scientific')
-            || str_contains($div, 'reviewer')
+        return $div === 'reviewer'
+            || str_contains($div, 'peer reviewer')
             || str_contains($div, 'session chair')
             || str_contains($div, 'moderator');
     }
@@ -90,8 +114,8 @@ class CommitteeMember extends Model
     public function scopeOnlyReviewers($query)
     {
         return $query->where(function ($q) {
-            $q->whereRaw('LOWER(division) LIKE ?', ['%scientific%'])
-                ->orWhereRaw('LOWER(division) LIKE ?', ['%reviewer%'])
+            $q->whereRaw('LOWER(division) = ?', ['reviewer'])
+                ->orWhereRaw('LOWER(division) LIKE ?', ['%peer reviewer%'])
                 ->orWhereRaw('LOWER(division) LIKE ?', ['%session chair%'])
                 ->orWhereRaw('LOWER(division) LIKE ?', ['%moderator%']);
         });
@@ -100,8 +124,8 @@ class CommitteeMember extends Model
     public function scopeOnlyCommittee($query)
     {
         return $query->where(function ($q) {
-            $q->whereRaw('LOWER(division) NOT LIKE ?', ['%scientific%'])
-                ->whereRaw('LOWER(division) NOT LIKE ?', ['%reviewer%'])
+            $q->whereRaw('LOWER(division) != ?', ['reviewer'])
+                ->whereRaw('LOWER(division) NOT LIKE ?', ['%peer reviewer%'])
                 ->whereRaw('LOWER(division) NOT LIKE ?', ['%session chair%'])
                 ->whereRaw('LOWER(division) NOT LIKE ?', ['%moderator%']);
         });

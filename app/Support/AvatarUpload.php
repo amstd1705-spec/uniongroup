@@ -9,6 +9,7 @@ class AvatarUpload
 {
     public const DIR = 'uploads/avatars';
     public const PROOF_DIR = 'uploads/proofs';
+    public const PARTNER_DIR = 'uploads/partners';
 
     public static function store(UploadedFile $file, string $prefix = 'user'): string
     {
@@ -20,12 +21,21 @@ class AvatarUpload
         return self::saveToDir($file, self::PROOF_DIR, $prefix, ['jpg', 'jpeg', 'png', 'webp', 'pdf'], 'jpg');
     }
 
+    public static function storePartnerLogo(UploadedFile $file, string $prefix = 'partner'): string
+    {
+        return self::saveToDir($file, self::PARTNER_DIR, $prefix, ['jpg', 'jpeg', 'png', 'webp', 'svg'], 'png');
+    }
+
     public static function delete(?string $relativePath): void
     {
         if (! $relativePath) {
             return;
         }
-        if (! str_starts_with($relativePath, self::DIR . '/') && ! str_starts_with($relativePath, self::PROOF_DIR . '/')) {
+        if (
+            ! str_starts_with($relativePath, self::DIR . '/')
+            && ! str_starts_with($relativePath, self::PROOF_DIR . '/')
+            && ! str_starts_with($relativePath, self::PARTNER_DIR . '/')
+        ) {
             return;
         }
 

@@ -37,6 +37,7 @@ class PublicEnquiry extends Model
         'subject',
         'message',
         'metadata',
+        'logo_file',
         'status',
         'admin_notes',
         'handled_by',
@@ -64,5 +65,10 @@ class PublicEnquiry extends Model
     public function statusLabel(): string
     {
         return self::STATUSES[$this->status] ?? ucfirst((string) $this->status);
+    }
+
+    public function logoUrl(): ?string
+    {
+        return $this->logo_file ? asset($this->logo_file) : null;
     }
 }

@@ -7,6 +7,7 @@ use App\Models\PaymentInvoice;
 use App\Models\PublicEnquiry;
 use App\Models\SiteSetting;
 use App\Models\User;
+use App\Support\AvatarUpload;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
@@ -110,7 +111,7 @@ class PublicSubmissionController extends Controller
 
         return back()->with(
             'abstract_success',
-            "Abstrak berhasil dikirim dengan kode {$submission->code} dan telah masuk antrean Super Admin.{$accountHint}"
+            "Abstrak berhasil dikirim dengan kode {$submission->code} dan telah masuk antrean admin.{$accountHint}"
         );
     }
 
@@ -242,19 +243,35 @@ class PublicSubmissionController extends Controller
             'phone' => ['nullable', 'string', 'max:40'],
             'organisation' => ['nullable', 'string', 'max:255'],
             'topic' => ['nullable', 'string', 'max:160'],
+            'partner_role' => ['nullable', 'string', 'max:80'],
+            'viewer_mode' => ['nullable', 'string', 'max:120'],
             'speaker_role' => ['nullable', 'string', 'max:160'],
             'talk_title' => ['nullable', 'string', 'max:220'],
             'interest' => ['required', 'string', 'min:10', 'max:3000'],
+            'logo_file' => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp,svg', 'max:2048'],
         ]);
+
+        $logoPath = null;
+        if ($request->hasFile('logo_file')) {
+            $logoPath = AvatarUpload::storePartnerLogo($request->file('logo_file'), $type);
+        }
 
         $subject = match ($type) {
             'contact' => $validated['topic'] ?: 'Pertanyaan Umum',
+            'partner', 'host', 'co-host' => ! empty($validated['partner_role'])
+                ? $validated['partner_role'] . ' — ' . ($validated['organisation'] ?? 'Partner')
+                : (PublicEnquiry::TYPES[$type] ?? ucfirst($type)),
+            'viewer' => ! empty($validated['viewer_mode'])
+                ? 'Viewer — ' . $validated['viewer_mode']
+                : 'Pendaftar Viewer',
             'speaker' => trim(($validated['speaker_role'] ? $validated['speaker_role'] . ' — ' : '') . ($validated['talk_title'] ?? 'Usulan Pembicara')),
             default => PublicEnquiry::TYPES[$type] ?? ucfirst($type),
         };
 
         $metadata = array_filter([
             'topic' => $validated['topic'] ?? null,
+            'partner_role' => $validated['partner_role'] ?? null,
+            'viewer_mode' => $validated['viewer_mode'] ?? null,
             'speaker_role' => $validated['speaker_role'] ?? null,
             'talk_title' => $validated['talk_title'] ?? null,
         ]);
@@ -267,13 +284,14 @@ class PublicSubmissionController extends Controller
             'organisation' => $validated['organisation'] ?? null,
             'subject' => $subject,
             'message' => $validated['interest'],
+            'logo_file' => $logoPath,
             'metadata' => ! empty($metadata) ? $metadata : null,
             'status' => PublicEnquiry::STATUS_NEW,
         ]);
 
         return back()->with(
             'public_success',
-            __('Thank you! Your submission has been saved and forwarded directly to the ICSoLT Super Admin team.')
+            __('Thank you! Your submission has been saved and forwarded directly to our team.')
         );
     }
 

@@ -49,7 +49,7 @@
                 <li>{{ __($gItem) }}</li>
             @endforeach
         </ol>
-        <p class="sidebar-date"><strong>{{ __('Proposed deadline') }}</strong>{{ __($cfg['abstract_deadline_label']) }}</p>
+        <p class="sidebar-date"><strong>{{ __('Abstract deadline') }}</strong>{{ __($cfg['abstract_deadline_label']) }}</p>
         <p class="sidebar-caveat">{{ __('Dates, submission procedures and review criteria are provisional and subject to confirmation.') }}</p>
     </aside>
 </div></section>

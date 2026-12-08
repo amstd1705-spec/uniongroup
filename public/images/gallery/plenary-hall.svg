@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" fill="none">
+  <defs><linearGradient id="g1" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#0B2D6B"/><stop offset="1" stop-color="#1E3A8A"/></linearGradient></defs>
+  <rect width="640" height="400" fill="url(#g1)"/>
+  <circle cx="520" cy="96" r="52" fill="#D4A017" opacity=".88"/>
+  <path d="M0 300 130 220 265 282 415 190 545 256 640 212v188H0Z" fill="#0A2354"/>
+  <path d="M0 330c120-26 220 28 340 4s200-22 300 6v60H0Z" fill="#E6F0FF" opacity=".16"/>
+  <text x="42" y="348" fill="#F2B705" font-family="Segoe UI, sans-serif" font-size="12" font-weight="700" letter-spacing="2.2">ICSoLT · NUSA DUA, BALI</text>
+  <text x="42" y="374" fill="#FFFFFF" font-family="Georgia, serif" font-size="22" font-weight="600">Opening Plenary &amp; Keynote Hall</text>
+</svg>

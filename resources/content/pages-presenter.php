@@ -21,7 +21,7 @@ return [
         'lead' => 'ICSoLT invites original research, conceptual contributions, case studies, reviews and practice-based work across social sciences, language and tourism.',
         'cta' => ['label' => 'Submit an abstract', 'href' => '/abstract-submission'],
         'blocks' => [
-            ['type' => 'prose', 'heading' => 'Proposed theme', 'paragraphs' => [
+            ['type' => 'prose', 'heading' => 'Conference theme', 'paragraphs' => [
                 '“Living Heritage, Inclusive Societies and Responsible Futures”',
                 'Contributions that connect two or more disciplines are especially welcome, as long as they stay attentive to local histories, communities and lived experience.',
             ]],
@@ -36,11 +36,11 @@ return [
             ['type' => 'steps', 'heading' => 'How to submit', 'items' => [
                 ['title' => 'Choose a track', 'text' => 'Select one primary track and a concise, informative title. Interdisciplinary work can explain its links to other tracks in the abstract.'],
                 ['title' => 'Write your abstract', 'text' => 'Prepare an original abstract of 150–250 words in academic English, stating the research question, approach, main findings or expected contribution, and relevance to the track.'],
-                ['title' => 'Submit before the deadline', 'text' => 'Use the abstract submission form on this website. The proposed deadline is 30 April 2027.'],
-                ['title' => 'Receive the review outcome', 'text' => 'Abstracts are peer reviewed. Notices of acceptance are proposed for 21 May 2027, with an acceptance letter for accepted authors.'],
-                ['title' => 'Register and present', 'text' => 'Pay the presenter fee by the early deadline of 15 June 2027 to secure the early rate, then prepare your presentation.'],
+                ['title' => 'Submit before the deadline', 'text' => 'Use the abstract submission form on this website before 30 April 2027.'],
+                ['title' => 'Receive the review outcome', 'text' => 'Abstracts are peer reviewed by our scientific reviewers and approved by admin. Notices of acceptance are issued by 21 May 2027.'],
+                ['title' => 'Register and present', 'text' => 'Complete registration for presenter by 15 June 2027 to secure the early rate, then prepare your presentation.'],
             ]],
-            ['type' => 'notice', 'text' => 'Abstract submission on this preview website is not connected to a live submission system. All dates and procedures are provisional.'],
+            ['type' => 'cta_banner', 'kicker' => 'Registration for Presenter', 'heading' => 'Ready to submit your abstract?', 'text' => 'Complete the online abstract submission form to receive your submission code and Participant Portal access immediately.', 'primary' => ['label' => 'Go to Abstract Submission Form', 'href' => '/abstract-submission'], 'secondary' => ['label' => 'View Presenter Fee', 'href' => '/join/presenter/presenter-fee']],
         ],
     ],
 
@@ -88,14 +88,14 @@ return [
                 'Digital certificate of presentation and a digital copy of the abstract book.',
                 'Eligibility for the same publication routes as in-person presenters.',
             ]],
-            ['type' => 'notice', 'text' => 'Benefits are proposed and will be confirmed with the final registration package.'],
+            ['type' => 'notice', 'text' => 'Benefits are confirmed with the final registration package.'],
         ],
     ],
 
     'join/presenter/modes-of-presentation' => [
         'title' => 'Modes of Presentation',
         'eyebrow' => 'Join as Presenter',
-        'lead' => 'Three presentation formats are proposed so that researchers can take part from anywhere.',
+        'lead' => 'Three presentation formats allow researchers to take part from across the globe.',
         'blocks' => [
             ['type' => 'cards', 'cols' => 3, 'items' => [
                 ['title' => 'In-person oral presentation', 'text' => 'Present in a parallel session in Bali. A typical slot is about 15 minutes for the presentation and 5 minutes for questions.', 'tag' => 'In person'],
@@ -125,7 +125,7 @@ return [
                 ['title' => 'Language', 'text' => 'The conference language is English. Speak clearly and avoid unexplained abbreviations.'],
             ]],
             ['type' => 'cards', 'heading' => 'Poster presentations', 'cols' => 2, 'items' => [
-                ['title' => 'Size and orientation', 'text' => 'A1 portrait is proposed. Final dimensions will be confirmed with the poster instructions.'],
+                ['title' => 'Size and orientation', 'text' => 'A1 portrait format. Final dimensions will be confirmed with the poster instructions.'],
                 ['title' => 'Content', 'text' => 'Title, authors and affiliations, research question, method, main results and conclusion, using figures rather than long text.'],
                 ['title' => 'Presence', 'text' => 'Presenters should stand by their poster during the scheduled poster session.'],
             ]],
@@ -140,7 +140,7 @@ return [
                 'Cite sources and acknowledge funding and collaborators.',
                 'Do not include confidential or personally identifiable participant data.',
             ]],
-            ['type' => 'notice', 'text' => 'These guidelines are proposed. A detailed presentation guide will be issued to accepted authors.'],
+            ['type' => 'notice', 'text' => 'A detailed presentation guide will be issued to accepted authors.'],
         ],
     ],
 
@@ -161,7 +161,7 @@ return [
                 'Winners are announced at the closing plenary and receive a certificate.',
                 'Only presenters who deliver their presentation at the conference are eligible.',
             ]],
-            ['type' => 'notice', 'text' => 'Award categories, criteria and prizes are proposed and will be confirmed before the conference.'],
+            ['type' => 'notice', 'text' => 'Award categories, criteria and prizes will be confirmed by the committee before the conference.'],
         ],
     ],
 
@@ -171,9 +171,9 @@ return [
         'lead' => 'Publication opportunities are planned as separate editorial routes. Acceptance to present does not guarantee publication.',
         'blocks' => [
             ['type' => 'cards', 'heading' => 'Publication routes', 'cols' => 3, 'items' => [
-                ['title' => 'Conference proceedings', 'text' => 'Eligible full papers may be considered for peer-reviewed proceedings following independent editorial review and the author guidelines.', 'tag' => 'Proposed'],
-                ['title' => 'Journal consideration', 'text' => 'Selected authors may be invited to submit an extended manuscript to a participating journal. Each manuscript follows that journal’s own peer-review process.', 'tag' => 'Proposed'],
-                ['title' => 'Abstract book', 'text' => 'Accepted abstracts are planned for inclusion in a digital abstract book with an ISBN, subject to confirmation.', 'tag' => 'Proposed'],
+                ['title' => 'Conference proceedings', 'text' => 'Eligible full papers may be considered for peer-reviewed proceedings following independent editorial review and the author guidelines.', 'tag' => 'Proceedings'],
+                ['title' => 'Journal consideration', 'text' => 'Selected authors may be invited to submit an extended manuscript to a participating journal. Each manuscript follows that journal’s own peer-review process.', 'tag' => 'Journal'],
+                ['title' => 'Abstract book', 'text' => 'Accepted abstracts are planned for inclusion in a digital abstract book with an ISBN, subject to confirmation.', 'tag' => 'Abstract Book'],
             ]],
             ['type' => 'checklist', 'heading' => 'Author support planned', 'items' => [
                 'Manuscript preparation guidance and a paper template for accepted authors.',

@@ -36,6 +36,9 @@ class Site
         'cols',
         'highlight',
         'photo',
+        'logo',
+        'image',
+        'profile_link',
         'slider',
         'id',
         'external',
@@ -113,23 +116,43 @@ class Site
                             $matched = $visibleCommittee->filter(function (CommitteeMember $m) use ($titleLower): bool {
                                 $div = strtolower((string) $m->division);
                                 if (str_contains($titleLower, 'steering')) {
-                                    return str_contains($div, 'steering') || str_contains($div, 'advisory');
+                                    return str_contains($div, 'conference chair')
+                                        || str_contains($div, 'co-chair')
+                                        || str_contains($div, 'steering')
+                                        || str_contains($div, 'advisory');
                                 }
                                 if (str_contains($titleLower, 'organising')) {
                                     return str_contains($div, 'organising') || str_contains($div, 'operations');
                                 }
-                                if (str_contains($titleLower, 'reviewer') || str_contains($titleLower, 'scientific')) {
+                                if (str_contains($titleLower, 'scientific')) {
+                                    return str_contains($div, 'scientific') && ! $m->isReviewerRole();
+                                }
+                                if (str_contains($titleLower, 'reviewer')) {
                                     return $m->isReviewerRole();
                                 }
 
                                 return false;
+                            })->sortBy(function (CommitteeMember $m): int {
+                                $div = strtolower((string) $m->division);
+                                if (str_contains($div, 'conference chair')) {
+                                    return 1;
+                                }
+                                if (str_contains($div, 'co-chair')) {
+                                    return 2;
+                                }
+                                if (str_contains($div, 'advisory')) {
+                                    return 3;
+                                }
+
+                                return 10 + (int) $m->id;
                             });
 
                             $pages['conference/committee']['blocks'][$bIdx]['items'][$cIdx]['members'] = $matched->map(fn (CommitteeMember $m): array => array_filter([
-                                'name' => $m->name,
+                                'name' => $m->displayName(),
                                 'role' => $m->role_title ?: $m->division,
                                 'affiliation' => $m->affiliation,
-                                'track' => $m->track ?: null,
+                                'track' => $m->isReviewerRole() ? ($m->track ?: null) : null,
+                                'profile_link' => $m->profile_link ?: null,
                                 'bio' => $m->bio ?: null,
                                 'photo' => $m->resolvedPhoto(),
                             ], fn ($v) => $v !== null))->values()->all();
@@ -152,14 +175,17 @@ class Site
                     if ($publishedSpeakers->isNotEmpty()) {
                         $speakerPeople = $publishedSpeakers->values()->map(function (AbstractSubmission $sub, int $idx): array {
                             $sched = $sub->presentationSchedule;
-                            $scheduleInfo = $sched
-                                ? ($sched->room?->name . ' · ' . $sched->formattedDate() . ' (' . $sched->formattedTimeRange() . ' WITA)')
+                            $scheduleDayTime = $sched
+                                ? ($sched->formattedDate() . ' · ' . $sched->formattedTimeRange() . ' WITA')
                                 : $sub->formatLabel();
+                            $scheduleRoom = $sched?->room?->name;
 
                             return [
                                 'role' => $sub->track,
                                 'name' => $sub->author_name,
-                                'affiliation' => $sub->affiliation . ' · ' . $scheduleInfo,
+                                'affiliation' => $sub->affiliation,
+                                'schedule' => $scheduleDayTime,
+                                'room' => $scheduleRoom,
                                 'talk' => '“' . $sub->title . '”',
                                 'photo' => $sub->author?->profile_photo ?: ('images/portraits/member-' . (($idx % 8) + 1) . '.svg'),
                                 'read_more' => $sub->abstract_text,
@@ -169,14 +195,14 @@ class Site
                         array_unshift($pages['conference/speakers']['blocks'], [
                             'type' => 'people',
                             'heading' => 'Confirmed Presenters & Accepted Speakers',
-                            'intro' => 'Accepted presenters published by the ICSoLT Super Admin along with their assigned parallel sessions.',
+                            'intro' => 'Accepted presenters published by the ICSoLT admin along with their assigned parallel sessions.',
                             'slider' => true,
                             'items' => $speakerPeople,
                         ]);
                     } else {
                         array_unshift($pages['conference/speakers']['blocks'], [
                             'type' => 'notice',
-                            'text' => 'Belum ada pembicara yang dipublikasikan. Pembicara akan otomatis tampil di sini setelah Super Admin menyetujui (ACC) abstrak dan mengaktifkan tombol Show.',
+                            'text' => 'Belum ada pembicara yang dipublikasikan. Pembicara akan otomatis tampil di sini setelah admin menyetujui abstrak dan mengaktifkan tombol Show.',
                         ]);
                     }
                 }
@@ -276,7 +302,7 @@ class Site
                 $pages['conference/venue']['blocks'][0]['items'] = [
                     ['Destination', $s['destination']],
                     ['Conference area', $s['venue_area']],
-                    ['Proposed dates', $s['conference_dates_label']],
+                    ['Conference dates', $s['conference_dates_label']],
                     ['Format', $s['conference_format']],
                     ['Specific venue', $s['venue_specific']],
                     ['Secretariat WhatsApp', $s['contact_phone']],

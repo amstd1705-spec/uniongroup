@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\CommitteeMember;
+use App\Support\AvatarUpload;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 
@@ -19,6 +20,7 @@ class PublicCommitteeController extends Controller
         }
 
         $validated = $request->validate([
+            'academic_title' => ['nullable', 'string', 'max:80'],
             'first_name' => ['nullable', 'string', 'max:120'],
             'last_name' => ['nullable', 'string', 'max:120'],
             'name' => ['required', 'string', 'max:255'],
@@ -27,19 +29,31 @@ class PublicCommitteeController extends Controller
             'organisation' => ['required', 'string', 'max:255'],
             'committee_division' => ['required', 'string', 'max:120'],
             'track' => [$isReviewer ? 'required' : 'nullable', 'string', 'max:255'],
+            'profile_link' => ['nullable', 'url', 'max:500'],
+            'photo' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
             'interest' => ['required', 'string', 'min:15', 'max:3000'],
         ]);
 
+        $photoPath = 'images/portraits/member-' . random_int(1, 8) . '.svg';
+        if ($request->hasFile('photo')) {
+            $photoPath = AvatarUpload::store($request->file('photo'), $isReviewer ? 'reviewer' : 'committee');
+        }
+
         $division = $validated['committee_division'];
         $roleTitle = match ($division) {
-            'Scientific Committee / Peer Reviewer' => 'Scientific Peer Reviewer',
-            'Session Chair / Moderator' => 'Session Chair / Moderator',
-            'Organising Committee (Operations & Hospitality)' => 'Organising Committee',
-            'Advisory / Steering Contributor' => 'Steering Contributor',
+            'Reviewer', 'Scientific Committee / Peer Reviewer' => 'Reviewer',
+            'Session Chair', 'Session Chair / Moderator' => 'Session Chair',
+            'Conference Chair' => 'Conference Chair',
+            'Co-Chair' => 'Co-Chair',
+            'Advisory' => 'Advisory',
+            'Steering Committee', 'Advisory / Steering Contributor' => 'Steering Committee',
+            'Organising Committee', 'Organising Committee (Operations & Hospitality)' => 'Organising Committee',
+            'Scientific Committee' => 'Scientific Committee',
             default => $division,
         };
 
         CommitteeMember::create([
+            'academic_title' => trim((string) ($validated['academic_title'] ?? '')) ?: null,
             'name' => $validated['name'],
             'email' => strtolower(trim($validated['email'])),
             'phone' => $validated['phone'],
@@ -47,8 +61,9 @@ class PublicCommitteeController extends Controller
             'division' => $division,
             'role_title' => $roleTitle,
             'track' => $isReviewer ? ($validated['track'] ?? null) : null,
+            'profile_link' => trim((string) ($validated['profile_link'] ?? '')) ?: null,
             'bio' => $validated['interest'],
-            'photo' => 'images/portraits/member-' . random_int(1, 8) . '.svg',
+            'photo' => $photoPath,
             'status' => CommitteeMember::STATUS_PENDING,
             'is_visible' => false,
         ]);
@@ -56,8 +71,8 @@ class PublicCommitteeController extends Controller
         return back()->with(
             'public_success',
             $isReviewer
-                ? __('Thank you! Your reviewer application has been submitted. Once approved by the Super Admin, your Reviewer Portal account will be activated automatically.')
-                : __('Thank you! Your committee application has been recorded and is now awaiting Super Admin approval.')
+                ? __('Thank you! Your reviewer application is recorded in the ICSoLT for review and public listing. Once approved by our admin, your Reviewer Portal account will be activated automatically.')
+                : __('Thank you! Your committee application is recorded in the ICSoLT for review and public listing.')
         );
     }
 }

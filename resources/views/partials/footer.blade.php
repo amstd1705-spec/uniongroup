@@ -13,21 +13,23 @@
         </div>
         <div class="footer-column">
             <h2>{{ __('Conference Info') }}</h2>
+            <a href="{{ Site::href('conference/about-bali') }}">{{ __('About Bali') }}</a>
             <a href="{{ Site::href('conference/committee') }}">{{ __('Conference Committee') }}</a>
             <a href="{{ Site::href('conference/speakers') }}">{{ __('Speakers') }}</a>
             <a href="{{ Site::href('conference/dates-of-importance') }}">{{ __('Dates of Importance') }}</a>
             <a href="{{ Site::href('conference/venue') }}">{{ __('Venue') }}</a>
             <a href="{{ Site::href('conference/tentative-program') }}">{{ __('Tentative Program') }}</a>
-            <a href="{{ Site::href('conference/terms-and-conditions') }}">{{ __('Terms & Conditions') }}</a>
+            <a href="{{ Site::href('news') }}">{{ __('News & Gallery') }}</a>
+            <a href="{{ Site::href('journal') }}">{{ __('Journal') }}</a>
+            <a href="{{ Site::href('proceedings') }}">{{ __('Proceedings') }}</a>
         </div>
         <div class="footer-column">
             <h2>{{ __('Join Conference') }}</h2>
             <a href="{{ Site::href('join/presenter/call-for-papers') }}">{{ __('Call for Papers') }}</a>
             <a href="{{ route('submission') }}">{{ __('Abstract Submission') }}</a>
             <a href="{{ Site::href('join/attendee/attendee-fee') }}">{{ __('Attendee Fee') }}</a>
-            <a href="{{ Site::href('join/co-host/co-host-registration') }}">{{ __('Join as Co-Host') }}</a>
             <a href="{{ Site::href('join/sponsor/sponsor-registration') }}">{{ __('Join as Sponsor') }}</a>
-            <a href="{{ Site::href('join/partner') }}">{{ __('Join as Partner') }}</a>
+            <a href="{{ Site::href('join/partner/host') }}">{{ __('Join as Partner') }}</a>
             <a href="{{ Site::href('join/committee') }}">{{ __('Join as Committee') }}</a>
             <a href="{{ Site::href('join/reviewer') }}">{{ __('Join as Reviewer') }}</a>
         </div>

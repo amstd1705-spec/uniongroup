@@ -58,12 +58,14 @@
                         Pilih nama di atas untuk mengisi data otomatis, atau biarkan kosong untuk input manual.
                     </p>
                 </div>
-                <div class="ed-field"><label>Nama Lengkap &amp; Gelar</label><input name="name" id="cm-name" required placeholder="Contoh: Dr. Wayan Putra, M.Hum."></div>
+                <div class="ed-field"><label>Gelar Akademik (Opsional)</label><input name="academic_title" id="cm-title" placeholder="Contoh: Prof. Dr. / Dr. / Assoc. Prof." maxlength="80"></div>
+                <div class="ed-field"><label>Nama Lengkap</label><input name="name" id="cm-name" required placeholder="Contoh: I Nengah Laba"></div>
                 <div class="ed-field"><label>Email</label><input name="email" id="cm-email" type="email" required></div>
                 <div class="ed-field"><label>WhatsApp / Telepon</label><input name="phone" id="cm-phone" placeholder="+62 812-..."></div>
                 <div class="ed-field"><label>Institusi / Afiliasi</label><input name="affiliation" id="cm-affiliation" required></div>
+                <div class="ed-field"><label>Link Profil (ORCID / Scholar)</label><input name="profile_link" id="cm-profile-link" type="url" placeholder="https://orcid.org/0000-0000-0000-0000"></div>
                 <div class="ed-field">
-                    <label>{{ $isReviewerMode ? 'Divisi Reviewer' : 'Divisi Komite' }}</label>
+                    <label>{{ $isReviewerMode ? 'Peran Reviewer' : 'Peran Komite' }}</label>
                     <select name="division" id="cm-division" required>
                         @foreach ($committeeDivisions as $dKey => $dLabel)
                             <option value="{{ $dKey }}">{{ $dLabel }}</option>
@@ -72,7 +74,7 @@
                 </div>
                 <div class="ed-field">
                     <label>Jabatan / Peran Tampil</label>
-                    <input name="role_title" id="cm-role-title" required value="{{ $isReviewerMode ? 'Scientific Peer Reviewer' : 'Organising Committee' }}">
+                    <input name="role_title" id="cm-role-title" required value="{{ $isReviewerMode ? 'Reviewer' : 'Conference Chair' }}">
                 </div>
                 @if ($isReviewerMode)
                     <div class="ed-field ed-field-full">
@@ -133,11 +135,7 @@
 
                 if (divSelect && roleTitleInput) {
                     divSelect.addEventListener('change', function () {
-                        const val = (divSelect.value || '').toLowerCase();
-                        if (val.includes('scientific')) roleTitleInput.value = 'Scientific Peer Reviewer';
-                        else if (val.includes('session chair')) roleTitleInput.value = 'Session Chair / Moderator';
-                        else if (val.includes('steering')) roleTitleInput.value = 'Steering Contributor';
-                        else roleTitleInput.value = 'Organising Committee';
+                        roleTitleInput.value = divSelect.value || 'Organising Committee';
                     });
                 }
 
@@ -230,8 +228,8 @@
                     @endif
                 </div>
                 <div class="adm-row-title" style="display: flex; align-items: center; gap: 10px;">
-                    <img src="{{ asset($cm->resolvedPhoto()) }}" alt="{{ $cm->name }}" style="width: 34px; height: 34px; border-radius: 50%; object-fit: cover; border: 1px solid var(--ed-rule); flex-shrink: 0;">
-                    <span>{{ $cm->name }} <span class="adm-row-sub-inline">&middot; {{ $cm->role_title }}</span></span>
+                    <img src="{{ asset($cm->resolvedPhoto()) }}" alt="{{ $cm->displayName() }}" style="width: 38px; height: 38px; border-radius: 50%; object-fit: cover; border: 1px solid var(--ed-rule); flex-shrink: 0;">
+                    <span>{{ $cm->displayName() }} <span class="adm-row-sub-inline">&middot; {{ $cm->role_title }}</span></span>
                 </div>
                 <div class="adm-row-meta">
                     <span>{{ $cm->affiliation }}</span>
@@ -239,6 +237,7 @@
                     @if ($cm->phone)<span>WA {{ $cm->phone }}</span>@endif
                     <span>{{ $cm->division }}</span>
                     @if ($cm->track)<span>{{ $cm->track }}</span>@endif
+                    @if ($cm->profile_link)<a href="{{ $cm->profile_link }}" target="_blank" rel="noopener noreferrer" style="color: var(--ed-brand); text-decoration: underline;">Profil / ORCID ↗</a>@endif
                 </div>
                 @if ($cm->bio)
                     <p class="adm-row-note">{{ $cm->bio }}</p>
@@ -269,15 +268,17 @@
                             <div style="display: flex; align-items: center; gap: 10px; padding-bottom: 10px; margin-bottom: 10px; border-bottom: 1px solid var(--ed-rule);">
                                 <img src="{{ asset($cm->resolvedPhoto()) }}" alt="{{ $cm->name }}" style="width: 44px; height: 44px; border-radius: 50%; object-fit: cover; border: 1px solid var(--ed-rule); flex-shrink: 0;">
                                 <div style="min-width: 0;">
-                                    <strong style="display: block; font-size: 13.5px;">{{ $cm->name }}</strong>
+                                    <strong style="display: block; font-size: 13.5px;">{{ $cm->displayName() }}</strong>
                                     <span style="font-size: 12px; color: var(--ed-muted);">{{ $cm->role_title }}</span>
                                 </div>
                             </div>
                             <dl class="adm-dl">
-                                <dt>Divisi</dt><dd>{{ $cm->division }}</dd>
+                                @if ($cm->academic_title)<dt>Gelar</dt><dd>{{ $cm->academic_title }}</dd>@endif
+                                <dt>Peran</dt><dd>{{ $cm->division }}</dd>
                                 <dt>Institusi</dt><dd>{{ $cm->affiliation }}</dd>
                                 <dt>Email</dt><dd>{{ $cm->email }}</dd>
                                 @if ($cm->phone)<dt>WhatsApp</dt><dd>{{ $cm->phone }}</dd>@endif
+                                @if ($cm->profile_link)<dt>Link Profil</dt><dd><a href="{{ $cm->profile_link }}" target="_blank" rel="noopener noreferrer" style="color: var(--ed-brand); text-decoration: underline; word-break: break-all;">{{ $cm->profile_link }}</a></dd>@endif
                                 @if ($cm->track)<dt>Track</dt><dd>{{ $cm->track }}</dd>@endif
                                 <dt>Status</dt><dd>{{ $cm->statusLabel() }} · {{ $cm->is_visible ? 'Show' : 'Hide' }}</dd>
                                 <dt>Akun Login</dt><dd>{{ $cm->user ? $cm->user->roleLabel() . ' (' . $cm->user->email . ')' : 'Data saja (tanpa akun)' }}</dd>
@@ -295,12 +296,14 @@
                                 <label>Ubah Foto Profil (JPG/PNG/WEBP)</label>
                                 <input type="file" name="photo" accept="image/jpeg,image/png,image/webp" style="font-size: 12px;">
                             </div>
+                            <div class="ed-field" style="margin-top: 8px;"><label>Gelar Akademik</label><input name="academic_title" value="{{ $cm->academic_title }}" placeholder="Prof. Dr. / Dr."></div>
                             <div class="ed-field" style="margin-top: 8px;"><label>Nama Lengkap</label><input name="name" value="{{ $cm->name }}" required></div>
                             <div class="ed-field" style="margin-top: 8px;"><label>Email</label><input name="email" type="email" value="{{ $cm->email }}" required></div>
                             <div class="ed-field" style="margin-top: 8px;"><label>WhatsApp</label><input name="phone" value="{{ $cm->phone }}"></div>
                             <div class="ed-field" style="margin-top: 8px;"><label>Institusi</label><input name="affiliation" value="{{ $cm->affiliation }}" required></div>
+                            <div class="ed-field" style="margin-top: 8px;"><label>Link Profil (ORCID / Scholar)</label><input name="profile_link" type="url" value="{{ $cm->profile_link }}" placeholder="https://orcid.org/..."></div>
                             <div class="ed-field" style="margin-top: 8px;">
-                                <label>Divisi</label>
+                                <label>{{ $isReviewerMode ? 'Peran Reviewer' : 'Peran Komite' }}</label>
                                 <select name="division" required>
                                     @foreach ($committeeDivisions as $dKey => $dLabel)
                                         <option value="{{ $dKey }}" {{ $cm->division === $dKey ? 'selected' : '' }}>{{ $dLabel }}</option>

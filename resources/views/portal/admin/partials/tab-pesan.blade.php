@@ -32,6 +32,9 @@
                 default => 'is-warn',
             };
             $destinations = is_array($enq->metadata['destinations'] ?? null) ? $enq->metadata['destinations'] : [];
+            $partnerRole = $enq->metadata['partner_role'] ?? null;
+            $viewerMode = $enq->metadata['viewer_mode'] ?? null;
+            $logoUrl = $enq->logoUrl();
         @endphp
         <article class="adm-row">
             <div class="adm-row-main">
@@ -50,7 +53,15 @@
                     @if ($enq->email)<span>{{ $enq->email }}</span>@endif
                     @if ($enq->phone)<span>WA {{ $enq->phone }}</span>@endif
                     @if ($enq->organisation)<span>{{ $enq->organisation }}</span>@endif
+                    @if ($partnerRole)<span>Kategori: {{ $partnerRole }}</span>@endif
+                    @if ($viewerMode)<span>Format: {{ $viewerMode }}</span>@endif
                 </div>
+                @if ($logoUrl)
+                    <div style="margin-top: 8px; display: inline-flex; align-items: center; gap: 10px; padding: 6px 10px; border: 1px solid var(--ed-rule); border-radius: 6px; background: #fff;">
+                        <img src="{{ $logoUrl }}" alt="Logo {{ $enq->organisation }}" style="height: 36px; max-width: 110px; object-fit: contain;">
+                        <a href="{{ $logoUrl }}" target="_blank" rel="noopener noreferrer" style="font-size: 12px; font-weight: 600; color: var(--ed-brand); text-decoration: underline;">Lihat Logo / Foto ↗</a>
+                    </div>
+                @endif
                 @if (! empty($destinations))
                     <p class="adm-row-note"><strong>Destinasi pilihan:</strong> {{ implode(', ', $destinations) }}</p>
                 @endif
@@ -74,6 +85,9 @@
                                 @if ($enq->phone)<dt>WhatsApp</dt><dd>{{ $enq->phone }}</dd>@endif
                                 @if ($enq->organisation)<dt>Institusi</dt><dd>{{ $enq->organisation }}</dd>@endif
                                 @if ($enq->subject)<dt>Subjek</dt><dd>{{ $enq->subject }}</dd>@endif
+                                @if ($partnerRole)<dt>Kategori Partner</dt><dd>{{ $partnerRole }}</dd>@endif
+                                @if ($viewerMode)<dt>Format Kehadiran</dt><dd>{{ $viewerMode }}</dd>@endif
+                                @if ($logoUrl)<dt>Logo / Foto</dt><dd><a href="{{ $logoUrl }}" target="_blank" rel="noopener noreferrer" style="color: var(--ed-brand); text-decoration: underline;">Buka lampiran ↗</a></dd>@endif
                                 @if (! empty($destinations))<dt>Destinasi</dt><dd>{{ implode(', ', $destinations) }}</dd>@endif
                                 @if ($enq->message)<dt>Isi Pesan</dt><dd style="overflow-wrap: anywhere; max-height: 160px; overflow-y: auto;">{{ $enq->message }}</dd>@endif
                                 <dt>Status</dt><dd>{{ $enq->statusLabel() }} · {{ $enq->created_at?->format('d M Y, H:i') }}</dd>

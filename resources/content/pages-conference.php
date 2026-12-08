@@ -8,48 +8,71 @@
  */
 return [
 
+    'conference/about-bali' => [
+        'title' => 'About Bali',
+        'eyebrow' => 'Conference Info',
+        'lead' => 'Discover Bali, Indonesia — a living cultural landscape connecting scholarship, heritage, hospitality, and international dialogue across the globe.',
+        'blocks' => [
+            ['type' => 'prose', 'heading' => 'Why Bali hosts ICSoLT', 'paragraphs' => [
+                'Bali offers a rare meeting point where living heritage, multilingual exchange, and globally connected hospitality coexist in everyday community life. From customary village governance and Subak cooperative landscapes to contemporary tourism scholarship, the island mirrors the core themes of ICSoLT.',
+                'Delegates arriving from across the globe can reach the Nusa Dua conference precinct within 20–30 minutes from I Gusti Ngurah Rai International Airport (DPS) via the Bali Mandara Toll Road.',
+            ]],
+            ['type' => 'cards', 'heading' => 'Highlights for conference delegates', 'cols' => 2, 'items' => [
+                ['title' => 'Nusa Dua Conference Precinct', 'tag' => 'Venue Area', 'text' => 'Walkable resort enclave with international convention halls, quiet coastal paths, and dedicated delegate accommodation options.'],
+                ['title' => 'Living Cultural Heritage', 'tag' => 'Culture', 'text' => 'Home to centuries-old temples, Lontar manuscript preservation, traditional arts, and UNESCO-recognised Subak agricultural systems.'],
+                ['title' => 'Global Connectivity', 'tag' => 'Access', 'text' => 'Direct international flights connect Bali with major academic hubs across Asia-Pacific, Europe, the Middle East, and the Americas.'],
+                ['title' => 'Warm Balinese Hospitality', 'tag' => 'Hospitality', 'text' => 'Renowned service culture, diverse culinary traditions including halal and vegetarian options, and curated cultural excursions.'],
+            ]],
+            ['type' => 'facts', 'heading' => 'Essential travel facts', 'items' => [
+                ['Island & Country', 'Bali, Indonesia'],
+                ['Nearest Airport', 'I Gusti Ngurah Rai International Airport (DPS)'],
+                ['Local Time Zone', 'Central Indonesia Time · WITA (UTC+8)'],
+                ['August Climate', 'Dry season · 24°C–30°C with coastal breeze'],
+                ['Local Currency', 'Indonesian Rupiah (IDR)'],
+            ]],
+            ['type' => 'links', 'heading' => 'Plan your visit', 'items' => [
+                ['label' => 'Venue & accommodation', 'href' => '/conference/venue'],
+                ['label' => 'Visa information', 'href' => '/conference/visa-information'],
+                ['label' => 'Additional program & excursions', 'href' => '/additional-program'],
+            ]],
+        ],
+    ],
+
     'conference/committee' => [
         'title' => 'Conference Committee',
         'eyebrow' => 'Conference Info',
-        'lead' => 'The people who steer the scientific direction, academic quality and organisation of ICSoLT.',
+        'lead' => 'The leadership, organising team, scientific committee, and peer reviewers guiding the academic quality of ICSoLT.',
         'blocks' => [
-            ['type' => 'cards', 'heading' => 'Committee & Reviewer Structure', 'intro' => 'Confirmed committee members and scientific reviewers currently published by the ICSoLT Super Admin.', 'cols' => 1, 'items' => [
+            ['type' => 'cards', 'heading' => 'Committee & Reviewer Structure', 'intro' => 'Confirmed committee members and reviewers currently published by the ICSoLT admin.', 'cols' => 1, 'items' => [
                 [
                     'title' => 'Steering Committee',
-                    'tag' => 'Governance & Vision',
-                    'text' => 'Senior academics and institutional leaders who safeguard the conference vision, academic standards, and strategic partnerships.',
-                    'read_more' => [
-                        'Approves the annual conference theme, plenary keynote slate, and host/co-host charters.',
-                        'Safeguards academic independence, inclusivity, and alignment with the ICSoLT Code of Conduct.',
-                    ],
+                    'tag' => 'Governance & Leadership',
+                    'text' => 'Conference Chair, Co-Chair, Advisory, and Steering leaders who safeguard the conference vision, academic standards, and international partnerships.',
                 ],
                 [
                     'title' => 'Organising Committee',
                     'tag' => 'Operations & Hospitality',
                     'text' => 'The operational team managing conference logistics, venue readiness, registration services, communications, and cultural excursions in Bali.',
-                    'read_more' => [
-                        'Manages registration, invoicing, invitation letters, accommodation guidance, and hybrid technical delivery.',
-                        'Coordinates the cultural evening and multi-day additional programme excursions in Bali.',
-                    ],
+                ],
+                [
+                    'title' => 'Scientific Committee',
+                    'tag' => 'Academic Direction & Standards',
+                    'text' => 'Senior scholars shaping track standards, editorial quality, keynote curation, and publication pathways across all four tracks.',
                 ],
                 [
                     'title' => 'Reviewer',
-                    'tag' => 'Scientific Peer Review & Session Chairs',
-                    'text' => 'Scientific peer reviewers and session chairs across all research tracks who evaluate submitted abstracts and moderate parallel sessions.',
-                    'read_more' => [
-                        'Coordinates double-blind abstract evaluation, Session 1 and Session 2 panel moderation, and Best Paper awards.',
-                        'Advises authors on conference proceedings and partner journal manuscript standards.',
-                    ],
+                    'tag' => 'Peer Review & Session Chairs',
+                    'text' => 'Scientific peer reviewers and session chairs across all four research tracks who evaluate submitted abstracts and chair parallel sessions.',
                 ],
             ]],
             ['type' => 'prose', 'heading' => 'How the committee works', 'paragraphs' => [
-                'ICSoLT is guided by an international committee of researchers, educators and practitioners from the three fields the conference brings together: social sciences, language and linguistics, and tourism and hospitality.',
-                'The Steering Committee sets the vision and academic standards, the Organising Committee manages venue operations and participant services, and the Reviewer panel evaluates all submitted abstracts and chairs parallel sessions.',
+                'ICSoLT is guided by an international committee of researchers, educators and practitioners across social sciences, language and linguistics, tourism and hospitality, and interdisciplinary perspectives.',
+                'Steering, Organising, and Scientific committees oversee governance, venue operations, and academic direction, while the dedicated Reviewer panel evaluates submitted abstracts and chairs parallel sessions.',
             ]],
             ['type' => 'links', 'heading' => 'Get involved', 'items' => [
-                ['label' => 'Join as Committee (Organising / Steering)', 'href' => '/join/committee'],
-                ['label' => 'Join as Reviewer (Scientific / Session Chair)', 'href' => '/join/reviewer'],
-                ['label' => 'Become a co-host institution', 'href' => '/host-and-co-host'],
+                ['label' => 'Join as Committee', 'href' => '/join/committee'],
+                ['label' => 'Join as Reviewer', 'href' => '/join/reviewer'],
+                ['label' => 'Join as Partner', 'href' => '/join/partner'],
             ]],
         ],
     ],
@@ -57,11 +80,12 @@ return [
     'conference/speakers' => [
         'title' => 'Speakers',
         'eyebrow' => 'Conference Info',
-        'lead' => 'Confirmed presenters and keynote voices shaping the conversation across our research tracks.',
+        'lead' => 'Confirmed presenters and keynote voices from across the globe sharing research across our four conference tracks.',
         'blocks' => [
-            ['type' => 'form', 'enquiry_type' => 'speaker', 'id' => 'speaker-form', 'heading' => 'Speaker Registration & Talk Proposal', 'intro' => 'Interested in joining ICSoLT 2027 as an invited speaker, panel contributor, or workshop facilitator? Submit your speaker details below.'],
+            ['type' => 'cta_banner', 'kicker' => 'Call for Papers', 'heading' => 'Share your research at ICSoLT 2027', 'text' => 'Submit an original abstract across our four tracks to present in person in Bali or live online.', 'primary' => ['label' => 'Join as Speaker', 'href' => '/abstract-submission'], 'secondary' => ['label' => 'Read Call for Papers', 'href' => '/join/presenter/call-for-papers']],
             ['type' => 'links', 'items' => [
                 ['label' => 'View the tentative programme', 'href' => '/conference/tentative-program'],
+                ['label' => 'Registration for Presenter', 'href' => '/registration'],
                 ['label' => 'Contact the secretariat', 'href' => '/contact'],
             ]],
         ],
@@ -90,15 +114,15 @@ return [
     'conference/venue' => [
         'title' => 'Venue',
         'eyebrow' => 'Conference Info',
-        'lead' => 'Bali, Indonesia is the proposed host destination, with Nusa Dua under consideration as the conference area.',
+        'lead' => 'Bali, Indonesia welcomes ICSoLT delegates in Nusa Dua with live virtual access across the globe.',
         'blocks' => [
             ['type' => 'facts', 'heading' => 'At a glance', 'items' => [
                 ['Destination', 'Bali, Indonesia'],
                 ['Conference area', 'Nusa Dua (under consideration)'],
-                ['Proposed dates', '19–21 August 2027'],
+                ['Conference dates', '19–21 August 2027'],
                 ['Format', 'Hybrid: in-person in Bali and live virtual participation'],
                 ['Specific venue', 'To be confirmed by the organising committee'],
-                ['Secretariat WhatsApp', '+62 811-380-2027 (proposed delegate & travel desk)'],
+                ['Secretariat WhatsApp', '+62 811-380-2027'],
             ]],
             ['type' => 'prose', 'heading' => 'Why Bali', 'paragraphs' => [
                 'Bali is a living laboratory for the themes at the heart of ICSoLT: cultural heritage and living traditions, multilingual communities, and a visitor economy that shapes local livelihoods every day.',
@@ -124,7 +148,7 @@ return [
                 [
                     'title' => 'Courtyard by Marriott Bali Nusa Dua Resort',
                     'tag' => '5-Star · ITDC Nusa Dua (~7 min walk)',
-                    'text' => 'Modern resort offering quiet workspaces, lagoon pool, and easy walking or shuttle access to the proposed Nusa Dua conference precinct.',
+                    'text' => 'Modern resort offering quiet workspaces, lagoon pool, and easy walking or shuttle access to the Nusa Dua conference precinct.',
                     'read_more' => [
                         'Indicative planning range: US$ 115 – US$ 160 / night (subject to confirmation).',
                         'Facilities: high-speed desk workspace, fitness centre, and beach club shuttle.',
@@ -269,7 +293,7 @@ return [
     'conference/tentative-program' => [
         'title' => 'Tentative Program',
         'eyebrow' => 'Conference Info',
-        'lead' => 'A proposed three-day structure to help you plan. Session times, speakers and delivery arrangements will be confirmed in the final programme.',
+        'lead' => 'A three-day conference structure to help you plan. Session times, speakers and delivery arrangements will be confirmed in the final programme.',
         'blocks' => [
             ['type' => 'prose', 'heading' => 'Conference structure & Session 2', 'paragraphs' => [
                 'Each conference day is organised into morning plenary & Session 1 parallel tracks followed by afternoon Session 2 parallel panels, virtual presentations, and research exchange.',
@@ -292,7 +316,7 @@ return [
                 ['12:30 – 13:30', 'Lunch'],
                 ['13:30 – 15:30', 'Session 2 · Parallel research sessions IV and virtual sessions'],
                 ['15:30 – 17:00', 'Research exchange and bilateral meetings'],
-                ['18:30 – 21:00', 'Cultural evening (proposed)'],
+                ['18:30 – 21:00', 'Cultural evening'],
             ]],
             ['type' => 'table', 'heading' => 'Day 3 · 21 August 2027', 'sub' => 'Practice and responsible futures', 'head' => ['Time', 'Session'], 'rows' => [
                 ['09:00 – 10:30', 'Session 1 · Applied panels: language, community and tourism practice'],
@@ -317,8 +341,8 @@ return [
         'blocks' => [
             ['type' => 'notice', 'tone' => 'important', 'text' => 'Registration is not open and this preview website cannot take payments. Never send card or bank details through this website or by email.'],
             ['type' => 'cards', 'heading' => 'Payment methods', 'cols' => 2, 'items' => [
-                ['title' => 'Online card payment', 'text' => 'After you register, the secretariat sends an invoice with a secure payment link. Card payments may carry a bank service charge that is added to the invoiced amount.', 'tag' => 'Proposed'],
-                ['title' => 'Bank transfer (TT)', 'text' => 'Pay by international bank transfer using the account details shown on your invoice. Please add any intermediary bank charges so that the full invoiced amount is received.', 'tag' => 'Proposed'],
+                ['title' => 'Online card payment', 'text' => 'After you register, the secretariat sends an invoice with a secure payment link. Card payments may carry a bank service charge that is added to the invoiced amount.', 'tag' => 'Available'],
+                ['title' => 'Bank transfer (TT)', 'text' => 'Pay by international bank transfer using the account details shown on your invoice. Please add any intermediary bank charges so that the full invoiced amount is received.', 'tag' => 'Available'],
             ]],
             ['type' => 'steps', 'heading' => 'How payment works', 'items' => [
                 ['title' => 'Register or receive your acceptance letter', 'text' => 'Attendees register online. Presenters first receive an acceptance letter after abstract review.'],
@@ -396,9 +420,9 @@ return [
     'conference/terms-and-conditions' => [
         'title' => 'Terms & Conditions',
         'eyebrow' => 'Conference Info',
-        'lead' => 'The proposed conditions that apply to registration, payment, presentation and participation.',
+        'lead' => 'The terms and conditions that apply to registration, payment, presentation and participation.',
         'blocks' => [
-            ['type' => 'notice', 'tone' => 'important', 'text' => 'These terms are a draft for the proposed edition and must be reviewed and approved by the organising committee before registration opens.'],
+            ['type' => 'notice', 'tone' => 'important', 'text' => 'These terms apply to ICSoLT 2027 registration, presentation, and participation and are maintained by the organising committee.'],
             ['type' => 'cards', 'cols' => 2, 'items' => [
                 ['title' => '1. Registration', 'text' => 'A registration is complete only when the registration form has been submitted and the applicable fee has been received in full. Fees are quoted in US dollars and depend on the participant category and payment date.'],
                 ['title' => '2. Payment', 'text' => 'Fees can be paid by online card payment or bank transfer. Any bank or service charges are the responsibility of the payer. Presenters pay after receiving an acceptance letter and invoice.'],
@@ -485,11 +509,11 @@ return [
         'lead' => 'The upcoming edition of the International Conference on Social Sciences, Language, and Tourism.',
         'blocks' => [
             ['type' => 'facts', 'heading' => 'Edition details', 'items' => [
-                ['Edition', 'ICSoLT 2027 (proposed)'],
+                ['Edition', 'ICSoLT 2027'],
                 ['Dates', '19–21 August 2027 (provisional)'],
                 ['Destination', 'Bali, Indonesia · Nusa Dua under consideration'],
                 ['Format', 'Hybrid: in-person and live virtual participation'],
-                ['Proposed theme', '“Living Heritage, Inclusive Societies and Responsible Futures”'],
+                ['Conference theme', '“Living Heritage, Inclusive Societies and Responsible Futures”'],
                 ['Research tracks', 'Social Sciences · Language & Linguistics · Tourism & Hospitality · Interdisciplinary'],
             ]],
             ['type' => 'prose', 'heading' => 'About this edition', 'paragraphs' => [

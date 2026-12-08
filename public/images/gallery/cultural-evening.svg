@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" fill="none">
+  <defs><linearGradient id="g3" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#1A365D"/><stop offset="1" stop-color="#0B2D6B"/></linearGradient></defs>
+  <rect width="640" height="400" fill="url(#g3)"/>
+  <circle cx="320" cy="145" r="72" fill="#F2B705" opacity=".2"/>
+  <path d="M250 265h22v-88l48-52 48 52v88h22v-78l24 24v54h18v-88l-112-120-112 120v88h18v-54l24-24Zm48-4v-52h44v52h-44Z" fill="#FFFFFF" opacity=".92"/>
+  <text x="42" y="336" fill="#F2B705" font-family="Segoe UI, sans-serif" font-size="12" font-weight="700" letter-spacing="2">LIVING HERITAGE</text>
+  <text x="42" y="364" fill="#FFFFFF" font-family="Georgia, serif" font-size="22" font-weight="600">Balinese Cultural Exchange &amp; Reception</text>
+</svg>

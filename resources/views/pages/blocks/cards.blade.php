@@ -31,6 +31,20 @@
                                     <strong>{{ $member['name'] }}</strong>
                                     <span class="division-member-role">{{ $member['role'] }}</span>
                                     <span class="division-member-aff">{{ $member['affiliation'] }}</span>
+                                    @if (! empty($member['profile_link']))
+                                        @php
+                                            $pUrl = (string) $member['profile_link'];
+                                            $isOrcid = str_contains(strtolower($pUrl), 'orcid.org');
+                                            $orcidId = $isOrcid ? trim((string) parse_url($pUrl, PHP_URL_PATH), '/') : '';
+                                        @endphp
+                                        <a class="division-member-link" href="{{ $pUrl }}" target="_blank" rel="noopener noreferrer">
+                                            @if ($isOrcid)
+                                                ORCID{{ $orcidId !== '' ? ' · ' . $orcidId : '' }} ↗
+                                            @else
+                                                {{ __('Academic profile') }} ↗
+                                            @endif
+                                        </a>
+                                    @endif
                                     @if (! empty($member['track']))
                                         <span class="division-member-track">{{ $member['track'] }}</span>
                                     @endif
@@ -52,7 +66,7 @@
                         @endforeach
                     </div>
                 @else
-                    <p class="division-empty">{{ __('No members published in this division yet.') }}</p>
+                    <p class="division-empty">{{ __('No members published in this group yet.') }}</p>
                 @endif
             </section>
         @endforeach

@@ -35,6 +35,14 @@
                     <p>{{ $person['read_more'] }}</p>
                 </details>
             @endisset
+            @if (! empty($person['schedule']))
+                <div class="speaker-schedule-foot">
+                    <span class="speaker-schedule-time"><svg class="icon"><use href="#icon-calendar"/></svg> {{ $person['schedule'] }}</span>
+                    @if (! empty($person['room']))
+                        <span class="speaker-schedule-room">{{ $person['room'] }}</span>
+                    @endif
+                </div>
+            @endif
         </article>
     @endforeach
 </div>

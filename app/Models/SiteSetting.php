@@ -31,11 +31,11 @@ class SiteSetting extends Model
             'site_short_name' => 'ICSoLT 2027',
             'site_edition_year' => '2027',
             'site_full_name' => 'International Conference on Social Sciences, Language, and Tourism',
-            'hero_eyebrow' => 'Proposed international conference · Hybrid participation',
-            'hero_subtitle' => 'Listening across disciplines. Rethinking communities, communication and responsible travel.',
+            'hero_eyebrow' => 'International conference · Hybrid participation',
+            'hero_subtitle' => 'Connecting scholars, educators, and practitioners across the globe to rethink communities, language, and responsible travel.',
             'conference_theme' => '“Living Heritage, Inclusive Societies and Responsible Futures”',
             'about_paragraph_1' => 'Social structures shape whose voices are heard. Language carries memory, identity and knowledge. Tourism changes places and livelihoods. ICSoLT brings these fields into dialogue so research can attend to the people and contexts behind them.',
-            'about_paragraph_2' => 'The proposed programme welcomes rigorous empirical studies, critical perspectives and practice-based work. We particularly value contributions that connect disciplines without losing sight of local histories and lived experience.',
+            'about_paragraph_2' => 'The programme welcomes rigorous empirical studies, critical perspectives and practice-based work. We particularly value contributions that connect disciplines without losing sight of local histories and lived experience.',
             'footer_tagline' => 'An interdisciplinary meeting for researchers, educators, practitioners and communities shaping more inclusive, thoughtful futures.',
             'footer_copyright' => '© 2027 ICSoLT · International Conference on Social Sciences, Language, and Tourism',
             'footer_disclaimer' => 'Dates, venue, speakers and rates are provisional and subject to confirmation.',
@@ -61,11 +61,11 @@ class SiteSetting extends Model
             // 3. Lokasi & Venue
             'destination' => 'Bali, Indonesia',
             'venue_area' => 'Nusa Dua',
-            'venue_area_note' => 'proposed venue: Nusa Dua',
+            'venue_area_note' => 'venue: Nusa Dua',
             'venue_specific' => 'To be confirmed by the organising committee',
             'conference_format' => 'Hybrid: in-person in Bali and live virtual participation',
-            'venue_heading' => 'A proposed gathering in Nusa Dua',
-            'venue_description' => 'Bali, Indonesia is the proposed host destination for the in-person programme, with virtual access planned to support participation across time zones. Nusa Dua is under consideration as the conference area; a specific venue and accommodation arrangements have not been confirmed.',
+            'venue_heading' => 'Gathering in Nusa Dua, Bali',
+            'venue_description' => 'Bali, Indonesia welcomes participants for the in-person programme, with live virtual access connecting scholars and practitioners across the globe.',
 
             // 4. Kontak & Sosial
             'contact_email' => 'secretariat@icsolt-conference.org',
@@ -97,7 +97,7 @@ class SiteSetting extends Model
 
             // 6. Halaman Khusus (Beranda, Abstract Submission, Registration)
             'home_closing_heading' => 'Bring your research to the table.',
-            'home_closing_text' => 'Contribute an abstract or follow the proposed conference updates.',
+            'home_closing_text' => 'Contribute an abstract or follow the latest conference updates.',
             'home_program_day1_title' => 'Welcome & shared foundations',
             'home_program_day1_desc' => 'Opening plenary · Parallel research sessions · Welcome reception',
             'home_program_day2_title' => 'Methods, language & place',
@@ -105,7 +105,7 @@ class SiteSetting extends Model
             'home_program_day3_title' => 'Practice & responsible futures',
             'home_program_day3_desc' => 'Applied panels · Closing plenary · Publication and next steps',
             'abstract_page_heading' => 'Share your research with ICSoLT',
-            'abstract_page_lead' => 'Prepare a concise, original abstract that makes its research question, approach and contribution clear. The form below demonstrates the proposed submission fields; it is not connected to a submission system.',
+            'abstract_page_lead' => 'Prepare a concise, original abstract that makes its research question, approach and contribution clear across our four research tracks.',
             'abstract_guidance_lines' => "Choose one primary track and a concise, informative title.\nWrite an original abstract of 150–250 words in academic English.\nIdentify the research question, approach, contribution and track relevance.\nIndicate your preferred presentation format; allocation is subject to review.\nRemove identifying information if a future review process requires anonymisation.",
             'registration_page_heading' => 'Choose how you would like to take part',
             'registration_page_lead' => 'Review the indicative planning categories below. Final registration fees, inclusions, payment methods and terms have not been announced.',
@@ -212,7 +212,7 @@ class SiteSetting extends Model
 
         $dates = __(self::getValue('conference_dates_label'));
         $dest = __(self::getValue('destination'));
-        $prefix = __('Proposed edition');
+        $prefix = self::getValue('site_short_name', 'ICSoLT 2027');
 
         return "{$prefix} · {$dates} · {$dest}";
     }

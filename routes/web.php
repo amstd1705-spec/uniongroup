@@ -133,9 +133,9 @@ Route::get('/participate/{role}', function (string $role) {
     $targets = [
         'presenter' => 'join/presenter/call-for-papers',
         'attendee' => 'join/attendee/attendee-fee',
-        'co-host' => 'join/co-host/co-host-registration',
+        'co-host' => 'join/partner/co-host',
         'sponsor' => 'join/sponsor/sponsor-registration',
-        'partner' => 'join/partner',
+        'partner' => 'join/partner/host',
         'committee' => 'join/committee',
         'reviewer' => 'join/reviewer',
     ];
