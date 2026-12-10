@@ -72,7 +72,7 @@ class KeuanganDashboardController extends Controller
             'invoices' => $invoices,
             'statusFilter' => $statusFilter,
             'search' => $search,
-            'categories' => PaymentInvoice::CATEGORIES,
+            'categories' => PaymentInvoice::categoriesWithLiveRates(),
             'statuses' => PaymentInvoice::STATUSES,
             'methods' => PaymentInvoice::PAYMENT_METHODS,
             'participants' => User::where('role', User::ROLE_PESERTA)->orderBy('name')->get(),
@@ -94,7 +94,7 @@ class KeuanganDashboardController extends Controller
             'finance_notes' => ['nullable', 'string', 'max:1000'],
         ]);
 
-        $meta = PaymentInvoice::CATEGORIES[$validated['category']];
+        $meta = PaymentInvoice::resolveCategory($validated['category']);
         $uniqueCode = PaymentInvoice::generateUniqueCode();
 
         $invoice = PaymentInvoice::create([

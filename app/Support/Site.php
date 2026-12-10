@@ -11,6 +11,7 @@ use App\Models\PresentationSchedule;
 use App\Models\SitePage;
 use App\Models\SiteSetting;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Str;
 use Throwable;
 
 /**
@@ -32,6 +33,7 @@ class Site
 
     private const NON_TRANSLATABLE_KEYS = [
         'path',
+        'menu_key',
         'href',
         'cta_href',
         'primary_href',
@@ -118,6 +120,7 @@ class Site
             }
             $item = [
                 'label' => $label,
+                'menu_key' => Str::slug($label),
                 'enabled' => array_key_exists('enabled', $node) ? (bool) $node['enabled'] : true,
             ];
             $path = isset($node['path']) ? trim((string) $node['path']) : '';
@@ -669,6 +672,9 @@ class Site
     {
         if (is_array($node)) {
             $result = [];
+            if (isset($node['label']) && is_string($node['label']) && ! isset($node['menu_key'])) {
+                $result['menu_key'] = Str::slug($node['label']);
+            }
             foreach ($node as $k => $v) {
                 if (is_string($k) && in_array($k, self::NON_TRANSLATABLE_KEYS, true)) {
                     $result[$k] = $v;

@@ -172,10 +172,6 @@
                                     <span class="speaker-status">{{ __('Confirmed Presenter') }}</span>
                                     <h3>{{ $speaker['name'] ?? '' }}</h3>
                                     <p class="speaker-affiliation">{{ $speaker['affiliation'] ?? '' }}</p>
-                                    @if (! empty($speaker['talk']))
-                                        <p class="speaker-talk">{{ $speaker['talk'] }}</p>
-                                    @endif
-                                    <span class="track-label">{{ $speaker['role'] ?? '' }}</span>
                                     @if (! empty($speaker['schedule']))
                                         <div class="speaker-schedule-foot">
                                             <span class="speaker-schedule-time"><svg class="icon"><use href="#icon-calendar"/></svg> {{ $speaker['schedule'] }}</span>
@@ -184,6 +180,10 @@
                                             @endif
                                         </div>
                                     @endif
+                                    @if (! empty($speaker['talk']))
+                                        <p class="speaker-talk">{{ $speaker['talk'] }}</p>
+                                    @endif
+                                    <span class="track-label">{{ $speaker['role'] ?? '' }}</span>
                                 </div>
                             </article>
                         @endforeach

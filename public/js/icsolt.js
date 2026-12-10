@@ -146,14 +146,27 @@
             });
         });
 
-        // Auto-open dropdown menu via URL parameter, e.g. /?menu=join-conference or /?menu=conference-info
+        // Auto-open dropdown menu via URL parameter (supports EN & ID labels, e.g. /?menu=join-conference or /?menu=ikuti-konferensi)
         const menuParam = new URLSearchParams(window.location.search).get("menu");
         if (menuParam) {
-            const targetSlug = menuParam.trim().toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+            const toSlug = (val) => (val || "").trim().toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+            const menuAliases = {
+                "join-conference": ["join-conference", "ikuti-konferensi"],
+                "ikuti-konferensi": ["join-conference", "ikuti-konferensi"],
+                "conference-info": ["conference-info", "info-konferensi"],
+                "info-konferensi": ["conference-info", "info-konferensi"],
+                "join-as-presenter": ["join-as-presenter", "gabung-sebagai-pemakalah"],
+                "join-as-attendee": ["join-as-attendee", "gabung-sebagai-anggota", "gabung-sebagai-peserta"],
+                "join-as-sponsor": ["join-as-sponsor", "gabung-sebagai-sponsor"],
+                "join-as-partner": ["join-as-partner", "gabung-sebagai-mitra"],
+            };
+            const targetSlug = toSlug(menuParam);
+            const candidates = menuAliases[targetSlug] || [targetSlug];
             const triggers = Array.from(navigation.querySelectorAll(".nav-trigger"));
             const match = triggers.find((tr) => {
-                const labelSlug = (tr.textContent || "").trim().toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
-                return labelSlug === targetSlug || labelSlug.includes(targetSlug);
+                const labelSlug = toSlug(tr.textContent);
+                const keySlug = toSlug(tr.getAttribute("data-menu-key"));
+                return candidates.some((c) => labelSlug === c || labelSlug.includes(c) || keySlug === c);
             });
             if (match) {
                 if (isMobileNav()) {

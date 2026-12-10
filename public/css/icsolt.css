@@ -1292,15 +1292,16 @@ button:focus-visible, a:focus-visible, summary:focus-visible, input:focus-visibl
    ========================================================================== */
 .person-card { display: flex; flex-direction: column; }
 .speaker-schedule-foot {
-    margin-top: auto;
-    padding-top: 12px;
+    margin: 12px 0 2px;
+    padding: 10px 0;
     border-top: 1px solid var(--light-gray);
+    border-bottom: 1px solid var(--light-gray);
     display: flex;
     flex-direction: column;
     gap: 3px;
     text-align: left;
 }
-.speaker-details .speaker-schedule-foot { margin-top: 14px; }
+.speaker-details .speaker-schedule-foot { margin: 12px 0 2px; }
 .speaker-schedule-time {
     display: inline-flex;
     align-items: center;

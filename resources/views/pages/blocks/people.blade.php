@@ -28,13 +28,6 @@
             <span class="person-role">{{ $person['role'] }}</span>
             <h3>{{ $person['name'] }}</h3>
             <p class="person-affiliation">{{ $person['affiliation'] }}</p>
-            @isset($person['talk'])<p class="person-talk">{{ $person['talk'] }}</p>@endisset
-            @isset($person['read_more'])
-                <details class="card-read-more">
-                    <summary>{{ __('Read more') }}</summary>
-                    <p>{{ $person['read_more'] }}</p>
-                </details>
-            @endisset
             @if (! empty($person['schedule']))
                 <div class="speaker-schedule-foot">
                     <span class="speaker-schedule-time"><svg class="icon"><use href="#icon-calendar"/></svg> {{ $person['schedule'] }}</span>
@@ -43,6 +36,13 @@
                     @endif
                 </div>
             @endif
+            @isset($person['talk'])<p class="person-talk">{{ $person['talk'] }}</p>@endisset
+            @isset($person['read_more'])
+                <details class="card-read-more">
+                    <summary>{{ __('Read more') }}</summary>
+                    <p>{{ $person['read_more'] }}</p>
+                </details>
+            @endisset
         </article>
     @endforeach
 </div>

@@ -6,7 +6,7 @@
 @endphp
 @if ($hasChildren)
     <li class="nav-item has-sub {{ $level > 0 ? 'is-nested' : '' }} {{ $isActive ? 'is-active' : '' }}">
-        <button class="nav-trigger" type="button" aria-expanded="false" aria-haspopup="true">
+        <button class="nav-trigger" type="button" data-menu-key="{{ $item['menu_key'] ?? '' }}" aria-expanded="false" aria-haspopup="true">
             <span>{{ $item['label'] }}</span><svg class="chevron" aria-hidden="true" viewBox="0 0 12 12"><path d="m3 4.5 3 3 3-3"/></svg>
         </button>
         <ul class="submenu {{ $level > 0 ? 'submenu-nested' : '' }}">

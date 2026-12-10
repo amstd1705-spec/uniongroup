@@ -9,13 +9,13 @@ use App\Models\SiteSetting;
 use App\Models\User;
 use App\Support\AvatarUpload;
 use App\Support\ConferenceMailer;
+use App\Support\CurrencyRate;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 
 class PublicSubmissionController extends Controller
 {
-    private const USD_TO_IDR = 16000;
 
     /**
      * Save real public Abstract Submission (/abstract-submission) into DB.
@@ -183,7 +183,7 @@ class PublicSubmissionController extends Controller
             'affiliation' => $validated['affiliation'],
             'category' => $validated['category'],
             'amount_usd' => $usd,
-            'base_amount_idr' => $usd * self::USD_TO_IDR,
+            'base_amount_idr' => CurrencyRate::usdToIdr($usd),
             'payment_method' => $validated['payment_method'],
             'status' => PaymentInvoice::STATUS_UNPAID,
         ]);
@@ -202,12 +202,13 @@ class PublicSubmissionController extends Controller
                 'Thank you for completing your ICSoLT 2027 registration. Please find your invoice details below.',
                 'Sign in to the Participant Portal to upload your payment confirmation for Finance verification.',
             ],
-            details: [
+            details: array_filter([
                 'Invoice Number' => $invoice->invoice_number,
                 'Total Transfer (IDR)' => $invoice->formattedTotalIdr(),
                 'Unique Code' => $invoice->formattedUniqueCode(),
                 'Portal Email' => $user->email,
-            ],
+                'Default Password' => $createdNewUser ? 'password' : null,
+            ]),
             actionLabel: 'Sign In to Participant Portal',
             actionUrl: url('/login'),
         );

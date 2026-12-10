@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\CurrencyRate;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -162,5 +163,47 @@ class PaymentInvoice extends Model
     public function formattedUniqueCode(): string
     {
         return str_pad((string) $this->unique_code, 3, '0', STR_PAD_LEFT);
+    }
+
+    /**
+     * Resolve all fee categories with USD from Website Settings and live USD->IDR conversion.
+     *
+     * @return array<string, array{label: string, usd: int, idr: int}>
+     */
+    public static function categoriesWithLiveRates(): array
+    {
+        $cfg = SiteSetting::allValues();
+        $usdMap = [
+            'early_presenter' => (int) ($cfg['fee_presenter_early'] ?? self::CATEGORIES['early_presenter']['usd']),
+            'standard_presenter' => (int) ($cfg['fee_presenter_standard'] ?? self::CATEGORIES['standard_presenter']['usd']),
+            'student_presenter' => (int) ($cfg['fee_student_early'] ?? self::CATEGORIES['student_presenter']['usd']),
+            'in_person_attendee' => (int) ($cfg['fee_attendee_early'] ?? self::CATEGORIES['in_person_attendee']['usd']),
+            'virtual_presenter' => (int) ($cfg['fee_virtual_presenter_early'] ?? self::CATEGORIES['virtual_presenter']['usd']),
+            'virtual_attendee' => (int) ($cfg['fee_virtual_attendee_early'] ?? self::CATEGORIES['virtual_attendee']['usd']),
+        ];
+
+        $resolved = [];
+        foreach (self::CATEGORIES as $key => $meta) {
+            $usd = max(0, $usdMap[$key] ?? (int) $meta['usd']);
+            $resolved[$key] = [
+                'label' => $meta['label'],
+                'usd' => $usd,
+                'idr' => CurrencyRate::usdToIdr($usd),
+            ];
+        }
+
+        return $resolved;
+    }
+
+    /**
+     * Resolve a single fee category with live USD->IDR conversion.
+     *
+     * @return array{label: string, usd: int, idr: int}
+     */
+    public static function resolveCategory(string $category): array
+    {
+        $all = self::categoriesWithLiveRates();
+
+        return $all[$category] ?? $all['early_presenter'];
     }
 }

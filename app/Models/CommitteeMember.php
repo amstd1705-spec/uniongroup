@@ -94,11 +94,16 @@ class CommitteeMember extends Model
         if ($title === '') {
             return $name;
         }
-        if (str_starts_with(strtolower($name), strtolower($title))) {
+        if (str_contains(strtolower($name), strtolower($title))) {
             return $name;
         }
 
-        return $title . ' ' . $name;
+        $prefixPattern = '/^(prof\.?|prof\.?\s*dr\.?|dr\.?|ir\.?|drs\.?|dra\.?|h\.?|hj\.?|assoc\.?\s*prof\.?|asst\.?\s*prof\.?|mr\.?|mrs\.?|ms\.?)$/i';
+        if (preg_match($prefixPattern, $title) === 1) {
+            return $title . ' ' . $name;
+        }
+
+        return $name . ', ' . $title;
     }
 
     public function isReviewerRole(): bool

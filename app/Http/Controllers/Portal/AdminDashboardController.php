@@ -317,7 +317,7 @@ class AdminDashboardController extends Controller
                 ->get();
             $viewData['statusFilter'] = $statusFilter;
             $viewData['search'] = $search;
-            $viewData['categories'] = PaymentInvoice::CATEGORIES;
+            $viewData['categories'] = PaymentInvoice::categoriesWithLiveRates();
             $viewData['methods'] = PaymentInvoice::PAYMENT_METHODS;
             $viewData['participants'] = User::where('role', User::ROLE_PESERTA)->orderBy('name')->get();
         } elseif ($tab === 'pengguna') {

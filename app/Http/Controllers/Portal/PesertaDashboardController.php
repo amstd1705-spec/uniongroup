@@ -49,7 +49,7 @@ class PesertaDashboardController extends Controller
             ->first();
 
         if (! $invoice) {
-            $defaultCategory = PaymentInvoice::CATEGORIES['early_presenter'];
+            $defaultCategory = PaymentInvoice::resolveCategory('early_presenter');
             $invoice = PaymentInvoice::create([
                 'user_id' => $user->id,
                 'payer_name' => $user->name,
@@ -189,7 +189,7 @@ class PesertaDashboardController extends Controller
             ];
         }
 
-        $participantPackages = collect(PaymentInvoice::CATEGORIES)
+        $participantPackages = collect(PaymentInvoice::categoriesWithLiveRates())
             ->only(['early_presenter', 'standard_presenter', 'student_presenter', 'in_person_attendee', 'virtual_presenter', 'virtual_attendee'])
             ->all();
 
@@ -261,7 +261,7 @@ class PesertaDashboardController extends Controller
             'category' => ['required', 'in:' . implode(',', $allowed)],
         ]);
 
-        $meta = PaymentInvoice::CATEGORIES[$validated['category']];
+        $meta = PaymentInvoice::resolveCategory($validated['category']);
 
         $invoice->update([
             'category' => $validated['category'],

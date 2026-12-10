@@ -345,10 +345,17 @@
                     </div>
                 @endif
 
+                @php
+                    $rateInfo = \App\Support\CurrencyRate::usdToIdrInfo();
+                @endphp
                 <div class="ps-ledger-block">
                     <div class="ps-ledger-row">
                         <span>Biaya registrasi (US$ {{ number_format((int) $invoice->amount_usd) }})</span>
                         <strong>{{ $invoice->formattedBaseIdr() }}</strong>
+                    </div>
+                    <div class="ps-ledger-row">
+                        <span style="font-size: 11px; color: var(--ed-ink-faint);">Kurs acuan: 1 USD = Rp {{ number_format((float) $rateInfo['rate'], 0, ',', '.') }}{{ $rateInfo['is_live'] ? ' · Live (' . $rateInfo['source'] . ')' : '' }}</span>
+                        <span></span>
                     </div>
                     <div class="ps-ledger-row">
                         <span>Kode unik verifikasi</span>
